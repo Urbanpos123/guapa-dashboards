@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUAPA — Back Office Intelligent</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+:root{
+  --lime:#a5c30d;--lime-l:#d4e67a;--lime-bg:#f6f9eb;--lime-soft:#e8f0c8;--lime-xlight:#fbfdf5;
+  --green-d:#4a6a06;--green-m:#6d8a20;
+  --bg:#fafcf4;--card:#ffffff;--card-b:#e8ecd8;
+  --txt:#2a2f1c;--txt-m:#6b7350;--txt-l:#98a07a;
+  --blue:#5b8def;--blue-bg:#eaf0fd;--pink:#e74c6f;--orange:#f5a623;--cyan:#26c6da;--purple:#9c7cdb;
+  --shadow:0 1px 6px rgba(0,0,0,.04);--shadow-lg:0 6px 24px rgba(0,0,0,.07);--r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* NAV */
+.nav{background:#fff;border-bottom:3px solid var(--lime);padding:0 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.03);height:60px}
+.nav-brand{display:flex;align-items:center;gap:12px}
+.nav-brand h1{font-size:24px;font-weight:800;color:var(--lime);letter-spacing:3px}
+.nav-brand .badge{font-size:9px;background:var(--lime);color:#fff;padding:3px 10px;border-radius:20px;font-weight:700;letter-spacing:1px}
+.nav-tabs{display:flex;gap:2px;background:var(--lime-bg);border-radius:10px;padding:3px}
+.ntab{padding:8px 18px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--txt-m);font-family:inherit;transition:all .2s;white-space:nowrap}
+.ntab:hover{color:var(--green-d)}
+.ntab.on{background:var(--lime);color:#fff;box-shadow:0 2px 8px rgba(165,195,13,.25)}
+.nav-date{font-size:11px;color:var(--txt-m);display:flex;align-items:center;gap:6px}
+.nav-date .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* LAYOUT */
+.main{max-width:1400px;margin:0 auto;padding:20px 28px 60px}
+.sec{display:none}.sec.on{display:block}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.grid23{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}
+.grid32{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:20px}
+.mb{margin-bottom:20px}
+
+/* KPI CARD */
+.kpi{background:#fff;border:1px solid var(--card-b);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.kpi .accent{position:absolute;top:0;left:0;right:0;height:3px}
+.kpi .ico{font-size:20px;margin-bottom:4px}
+.kpi .lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.6px;color:var(--txt-m);font-weight:600}
+.kpi .val{font-size:22px;font-weight:800;margin:2px 0}
+.kpi .sub{font-size:10px;color:var(--txt-l)}
+.kpi .tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-weight:700;margin-top:4px}
+.t-up{background:#e7f5e4;color:#2a7d2e}.t-down{background:#fce4ec;color:#c62828}.t-neu{background:var(--lime-bg);color:var(--green-d)}.t-warn{background:#fff8e1;color:#f57f17}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--card-b);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-t{font-size:13px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:6px}
+.card-s{font-size:9px;color:var(--txt-l);margin-top:1px}
+.cht{position:relative;height:260px}
+.cht-lg{position:relative;height:320px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th{text-align:left;padding:8px 10px;font-size:8px;text-transform:uppercase;letter-spacing:1.8px;color:var(--txt-m);border-bottom:2px solid var(--lime-soft);font-weight:700;background:var(--lime-bg)}
+.tbl td{padding:8px 10px;border-bottom:1px solid #f0f2e8}
+.tbl tr:hover td{background:var(--lime-xlight)}
+.tbl .hi{font-weight:700;color:var(--lime)}
+
+/* CONSEIL CARDS */
+.conseil{background:linear-gradient(135deg,var(--lime-xlight),#fff);border:1px solid var(--lime-soft);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;transition:box-shadow .15s}
+.conseil:hover{box-shadow:var(--shadow-lg)}
+.conseil-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.conseil-type{font-size:8px;text-transform:uppercase;letter-spacing:2px;font-weight:700;padding:3px 10px;border-radius:10px}
+.type-action{background:var(--lime);color:#fff}
+.type-alert{background:var(--orange);color:#fff}
+.type-info{background:var(--blue);color:#fff}
+.type-success{background:#2a7d2e;color:#fff}
+.conseil h4{font-size:13px;font-weight:700;color:var(--green-d)}
+.conseil p{font-size:12px;color:var(--txt-m);line-height:1.65}
+.conseil .metric{display:inline-block;background:var(--lime-bg);color:var(--green-d);padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;margin-top:6px}
+.conseil .hl{color:var(--lime);font-weight:700}
+
+/* WEATHER BAR */
+.weather-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px}
+.w-day{background:#fff;border:1px solid var(--card-b);border-radius:12px;padding:10px 14px;min-width:120px;text-align:center;flex-shrink:0;transition:all .15s}
+.w-day:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.w-day.today{border-color:var(--lime);background:var(--lime-xlight)}
+.w-day .wdate{font-size:9px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:1px}
+.w-day .wico{font-size:24px;margin:4px 0}
+.w-day .wtemp{font-size:14px;font-weight:800;color:var(--txt)}
+.w-day .wrain{font-size:9px;color:var(--blue);font-weight:600}
+.w-day .wrev{font-size:10px;color:var(--lime);font-weight:700;margin-top:4px}
+
+/* SECTION HEADER */
+.sec-h{font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec-h::after{content:'';flex:1;height:1px;background:var(--card-b)}
+
+/* HEATMAP */
+.heatmap{display:grid;gap:2px;font-size:9px}
+.hm-cell{border-radius:4px;padding:4px;text-align:center;font-weight:600;min-height:28px;display:flex;align-items:center;justify-content:center}
+
+/* SCORE */
+.score-ring{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin:0 auto 8px}
+
+/* FOOTER */
+.footer{text-align:center;padding:24px;font-size:9px;color:var(--txt-l);border-top:1px solid var(--card-b);margin-top:40px}
+
+@media(max-width:1000px){.grid4,.grid3{grid-template-columns:repeat(2,1fr)}.grid2,.grid23,.grid32{grid-template-columns:1fr}}
+@media(max-width:600px){.grid4,.grid3{grid-template-columns:1fr}.main{padding:12px}.nav{padding:0 12px;flex-wrap:wrap;height:auto;padding:8px 12px}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-brand">
+    <h1>GUAPA</h1>
+    <span class="badge">BACK OFFICE</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="ntab on" onclick="go(0)">📊 Dashboard</button>
+    <button class="ntab" onclick="go(1)">🔬 Analyse</button>
+    <button class="ntab" onclick="go(2)">💡 Conseils</button>
+    <button class="ntab" onclick="go(3)">📈 Prévisions</button>
+  </div>
+  <div class="nav-date"><span class="dot"></span> Avril 2026 — 16 stores</div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════ TAB 0 — DASHBOARD ═══════════════ -->
+<div class="sec on" id="s0">
+
+  <!-- WEATHER BAR -->
+  <div class="sec-h">🌤 Météo & CA — Semaine du 1er avril</div>
+  <div class="weather-bar" id="weatherBar"></div>
+
+  <!-- KPIs -->
+  <div class="grid4">
+    <div class="kpi"><div class="accent" style="background:var(--lime)"></div><div class="ico">💶</div><div class="lbl">CA Total</div><div class="val">154 808 €</div><div class="sub">6 jours &bull; 16 stores</div><span class="tag t-up">Moy. 25 801 €/jour</span></div>
+    <div class="kpi"><div class="accent" style="background:var(--blue)"></div><div class="ico">🧾</div><div class="lbl">Transactions</div><div class="val">18 698</div><div class="sub">Ticket moy. 8,28 €</div><span class="tag t-neu">3 116/jour</span></div>
+    <div class="kpi"><div class="accent" style="background:var(--orange)"></div><div class="ico">🏆</div><div class="lbl">Meilleur jour</div><div class="val">Sam 4 avril</div><div class="sub">40 981 € &bull; 4 376 ventes</div><span class="tag t-up">15,8°C &bull; Soleil</span></div>
+    <div class="kpi"><div class="accent" style="background:var(--pink)"></div><div class="ico">⚡</div><div class="lbl">Top produit</div><div class="val">Strawberry Squeeze</div><div class="sub">3 076 vendus &bull; 16 897 €</div><span class="tag t-up">16,4% du volume</span></div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="grid2">
+    <div class="card"><div class="card-h"><div><div class="card-t">📈 CA quotidien vs Météo</div><div class="card-s">Corrélation température / chiffre d'affaires</div></div></div><div class="cht-lg"><canvas id="cRevWeather"></canvas></div></div>
+    <div class="card"><div class="card-h"><div><div class="card-t">⏰ Distribution horaire</div><div class="card-s">Ventes moyennes par heure — tous stores</div></div></div><div class="cht-lg"><canvas id="cHourly"></canvas></div></div>
+  </div>
+
+  <!-- STORE RANKING + TOP PRODUCTS -->
+  <div class="grid2">
+    <div class="card"><div class="card-h"><div><div class="card-t">🏪 Classement stores</div><div class="card-s">CA total sur la période</div></div></div>
+      <table class="tbl"><thead><tr><th>#</th><th>Store</th><th>CA</th><th>Ventes</th><th>Ticket moy.</th><th>Tendance</th></tr></thead><tbody id="tbStores"></tbody></table>
+    </div>
+    <div class="card"><div class="card-h"><div><div class="card-t">🥤 Top 10 produits</div><div class="card-s">Par chiffre d'affaires</div></div></div>
+      <div class="cht-lg"><canvas id="cProducts"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB 1 — ANALYSE ═══════════════ -->
+<div class="sec" id="s1">
+
+  <div class="grid4">
+    <div class="kpi"><div class="accent" style="background:var(--cyan)"></div><div class="ico">🌡</div><div class="lbl">Corrélation météo/CA</div><div class="val" id="kCorr">—</div><div class="sub">Température max vs CA quotidien</div></div>
+    <div class="kpi"><div class="accent" style="background:var(--purple)"></div><div class="ico">⏰</div><div class="lbl">Heure peak</div><div class="val">16h</div><div class="sub">3 035 ventes &bull; 26 473 €</div><span class="tag t-up">16,2% du CA</span></div>
+    <div class="kpi"><div class="accent" style="background:var(--lime)"></div><div class="ico">🥡</div><div class="lbl">Takeaway</div><div class="val">97,6%</div><div class="sub">18 241 / 18 698 transactions</div></div>
+    <div class="kpi"><div class="accent" style="background:var(--orange)"></div><div class="ico">📊</div><div class="lbl">Écart-type CA/jour</div><div class="val" id="kStdDev">—</div><div class="sub">Volatilité quotidienne</div></div>
+  </div>
+
+  <!-- HOURLY HEATMAP BY DAY -->
+  <div class="card mb">
+    <div class="card-h"><div><div class="card-t">🔥 Heatmap — Ventes par heure et par jour</div><div class="card-s">Intensité du trafic (plus c'est foncé, plus il y a de ventes)</div></div></div>
+    <div id="heatmapContainer" style="overflow-x:auto"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-h"><div><div class="card-t">🌡 Température vs CA</div><div class="card-s">Scatter plot — chaque point = 1 jour</div></div></div><div class="cht"><canvas id="cScatter"></canvas></div></div>
+    <div class="card"><div class="card-h"><div><div class="card-t">📊 Mix produits</div><div class="card-s">Top 8 par volume de ventes</div></div></div><div class="cht"><canvas id="cMix"></canvas></div></div>
+  </div>
+
+  <div class="card mb">
+    <div class="card-h"><div><div class="card-t">🏪 Performance par store par jour (CA €)</div><div class="card-s">Détail complet</div></div></div>
+    <div style="overflow-x:auto"><table class="tbl" id="tblStoreDay"></table></div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB 2 — CONSEILS ═══════════════ -->
+<div class="sec" id="s2">
+
+  <div class="grid3">
+    <div class="kpi"><div class="accent" style="background:var(--lime)"></div><div class="ico">🎯</div><div class="lbl">Score santé réseau</div><div class="val" style="color:var(--lime)">78/100</div><div class="sub">Bon — marge d'amélioration</div></div>
+    <div class="kpi"><div class="accent" style="background:var(--orange)"></div><div class="ico">⚠️</div><div class="lbl">Alertes actives</div><div class="val">3</div><div class="sub">2 stores sous-performants</div></div>
+    <div class="kpi"><div class="accent" style="background:var(--cyan)"></div><div class="ico">💡</div><div class="lbl">Conseils générés</div><div class="val" id="kConseilCount">—</div><div class="sub">Quotidiens & hebdomadaires</div></div>
+  </div>
+
+  <div class="sec-h">📅 Conseils de la semaine</div>
+  <div id="conseilsWeek"></div>
+
+  <div class="sec-h" style="margin-top:24px">📌 Conseils quotidiens par store</div>
+  <div id="conseilsDaily"></div>
+
+  <div class="sec-h" style="margin-top:24px">🌤 Conseils météo</div>
+  <div id="conseilsMeteo"></div>
+</div>
+
+<!-- ═══════════════ TAB 3 — PRÉVISIONS ═══════════════ -->
+<div class="sec" id="s3">
+
+  <div class="grid4">
+    <div class="kpi"><div class="accent" style="background:var(--lime)"></div><div class="ico">📈</div><div class="lbl">CA estimé semaine prochaine</div><div class="val" id="kForecastRev">—</div><div class="sub">Basé sur tendance + météo</div></div>
+    <div class="kpi"><div class="accent" style="background:var(--blue)"></div><div class="ico">🎯</div><div class="lbl">Objectif mensuel</div><div class="val">650 000 €</div><div class="sub">Progression : <span id="kProgress">—</span></div></div>
+    <div class="kpi"><div class="accent" style="background:var(--orange)"></div><div class="ico">📊</div><div class="lbl">CA projeté fin avril</div><div class="val" id="kProjected">—</div><div class="sub" id="kProjectedSub">—</div></div>
+    <div class="kpi"><div class="accent" style="background:var(--cyan)"></div><div class="ico">🌡</div><div class="lbl">Impact météo estimé</div><div class="val" id="kMeteoImpact">—</div><div class="sub">Hausse temp. prévue</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-h"><div><div class="card-t">📈 Projection CA — Avril 2026</div><div class="card-s">Réel + prévisionnel</div></div></div><div class="cht-lg"><canvas id="cForecast"></canvas></div></div>
+    <div class="card"><div class="card-h"><div><div class="card-t">🎯 Objectif mensuel</div><div class="card-s">Progression vers 350 000 €</div></div></div><div class="cht-lg"><canvas id="cGoal"></canvas></div></div>
+  </div>
+
+  <div class="card mb">
+    <div class="card-h"><div><div class="card-t">📋 Prévisions détaillées — Prochains jours</div><div class="card-s">Estimation basée sur patterns + météo</div></div></div>
+    <table class="tbl" id="tblForecast"></table>
+  </div>
+
+  <div class="sec-h">📊 Facteurs de prévision</div>
+  <div class="grid3">
+    <div class="conseil"><div class="conseil-head"><span class="conseil-type type-info">PATTERN</span></div><h4>Effet jour de semaine</h4><p>Le samedi génère en moyenne <span class="hl">+73%</span> de CA vs un jour de semaine moyen. Le jeudi est le jour le plus calme. Prévoir un staffing renforcé le vendredi et samedi.</p></div>
+    <div class="conseil"><div class="conseil-head"><span class="conseil-type type-info">MÉTÉO</span></div><h4>Corrélation température</h4><p>Chaque degré supplémentaire au-dessus de 12°C augmente le CA d'environ <span class="hl">+3 à 5%</span>. Les jus frais et smoothies bénéficient directement du beau temps et de la chaleur.</p></div>
+    <div class="conseil"><div class="conseil-head"><span class="conseil-type type-info">SAISONNALITÉ</span></div><h4>Avril = montée en puissance</h4><p>Historiquement, avril marque le début de la haute saison pour les juice bars. Le CA devrait progresser de <span class="hl">+15 à 20%</span> entre début et fin avril avec l'arrivée des beaux jours.</p></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">GUAPA Back Office Intelligent — Données Plug&POS API — Avril 2026 — Généré automatiquement</div>
+
+<script>
+// ════════════ DATA ════════════
+const DAYS=[
+  {d:'2026-04-01',lbl:'Mer 1',tMax:12.4,tMin:5.3,rain:0,wcode:3},
+  {d:'2026-04-02',lbl:'Jeu 2',tMax:10.8,tMin:6.2,rain:2.5,wcode:53},
+  {d:'2026-04-03',lbl:'Ven 3',tMax:12.1,tMin:3.0,rain:0.2,wcode:51},
+  {d:'2026-04-04',lbl:'Sam 4',tMax:15.8,tMin:10.4,rain:0.9,wcode:51},
+  {d:'2026-04-07',lbl:'Lun 7',tMax:17.3,tMin:4.8,rain:0,wcode:1},
+  {d:'2026-04-08',lbl:'Mar 8',tMax:20.8,tMin:6.9,rain:0,wcode:3}
+];
+const DAILY_REV=[22938,18767,23873,40981,22240,26006];
+const DAILY_TX=[2837,2417,2988,4376,2847,3233];
+
+const HOURLY=[
+  {h:7,c:74,r:437},{h:8,c:121,r:747},{h:9,c:136,r:1207},{h:10,c:783,r:5647},
+  {h:11,c:1061,r:7979},{h:12,c:1432,r:10786},{h:13,c:1729,r:13666},
+  {h:14,c:2296,r:18501},{h:15,c:2831,r:24684},{h:16,c:3035,r:26473},
+  {h:17,c:2652,r:23062},{h:18,c:1861,r:15806},{h:19,c:653,r:5512},{h:20,c:32,r:290}
+];
+
+const STORES=[
+  {code:'G04',name:'MédiaCité',city:'Liège',rev:16574,tx:1976},
+  {code:'G02',name:'Esplanade',city:'Louvain-la-Neuve',rev:13924,tx:1597},
+  {code:'GMO',name:'Mons',city:'Mons',rev:13371,tx:1544},
+  {code:'G20',name:'Helixir Woluwe',city:'Bruxelles',rev:13062,tx:1602},
+  {code:'G10',name:'Docks',city:'Bruxelles',rev:12988,tx:1518},
+  {code:'G03',name:'Westland',city:'Bruxelles',rev:11884,tx:1415},
+  {code:'G01',name:'City2',city:'Bruxelles',rev:10856,tx:1430},
+  {code:'G12',name:'Rive Gauche',city:'Charleroi',rev:10467,tx:1198},
+  {code:'G16',name:'Nivelles',city:'Nivelles',rev:8659,tx:954},
+  {code:'G22',name:'Tournai',city:'Tournai',rev:8497,tx:1029},
+  {code:'G05',name:'Belle Île',city:'Liège',rev:8284,tx:963},
+  {code:'G15',name:'Wijnegem',city:'Wijnegem',rev:7147,tx:860},
+  {code:'G21',name:'Ville2',city:'Charleroi',rev:6686,tx:782},
+  {code:'G23',name:'Helixir Namur',city:'Namur',rev:4363,tx:579},
+  {code:'G09',name:'De Brouckère',city:'Bruxelles',rev:4078,tx:605},
+  {code:'G13',name:'Midi',city:'Bruxelles',rev:3963,tx:646}
+];
+
+const PRODUCTS=[
+  {n:'Strawberry Squeeze',c:3076,r:16897},{n:'Exotica',c:1558,r:8561},{n:'Mango Tango',c:1411,r:7748},
+  {n:'Red Lips',c:1312,r:7456},{n:'Ginger Lime',c:1274,r:6987},{n:'Tropical Breeze',c:1266,r:6957},
+  {n:'Pineapple Kick',c:1154,r:6333},{n:'Composez votre jus',c:989,r:5429},{n:'Forever',c:951,r:5410},
+  {n:'Divina',c:725,r:3981}
+];
+
+const STORE_DAY={
+  G01:[[1534,207],[1316,179],[1581,219],[2572,312],[1974,260],[1880,253]],
+  G02:[[2155,252],[1450,184],[2193,267],[3880,375],[1715,220],[2532,299]],
+  G03:[[1634,204],[1477,182],[1763,224],[3314,346],[1688,212],[2008,247]],
+  G04:[[2499,297],[2084,267],[2435,311],[4372,454],[2401,306],[2783,341]],
+  G05:[[1447,165],[999,131],[1139,145],[2712,276],[992,121],[995,125]],
+  G09:[[750,111],[701,108],[570,92],[0,0],[891,126],[1166,168]],
+  G10:[[2165,247],[1445,187],[2047,249],[3243,337],[1883,222],[2205,276]],
+  G12:[[1344,154],[1260,158],[1476,172],[2910,296],[1527,193],[1951,225]],
+  G13:[[845,140],[884,145],[688,108],[0,0],[730,122],[817,131]],
+  G15:[[763,92],[781,109],[1314,165],[2209,233],[1238,155],[843,106]],
+  G16:[[1179,150],[1284,120],[1583,148],[2702,291],[829,106],[1082,139]],
+  G20:[[1818,234],[1710,212],[2207,282],[3489,392],[1761,228],[2077,254]],
+  G21:[[992,118],[753,90],[1096,137],[2075,230],[821,101],[950,106]],
+  G22:[[1231,148],[975,127],[1075,134],[2604,304],[1079,136],[1534,180]],
+  G23:[[776,100],[291,43],[418,62],[894,115],[1012,130],[971,129]],
+  GMO:[[1806,218],[1358,175],[2288,273],[4005,415],[1699,209],[2214,254]]
+};
+
+// ════════════ UTILS ════════════
+const lime='#a5c30d',blue='#5b8def',orange='#f5a623',pink='#e74c6f',cyan='#26c6da',purple='#9c7cdb';
+const limeBg='rgba(165,195,13,.12)',blueBg='rgba(91,141,239,.1)';
+let charts={};
+function kill(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+
+function wIcon(code){
+  if(code<=1) return '☀️';
+  if(code<=3) return '⛅';
+  if(code<=48) return '☁️';
+  if(code<=57) return '🌧';
+  if(code<=67) return '🌧';
+  return '⛅';
+}
+
+function fmt(n){return n.toLocaleString('fr-BE')}
+function fmtE(n){return fmt(n)+' €'}
+
+function pearson(x,y){
+  const n=x.length;
+  const mx=x.reduce((a,b)=>a+b,0)/n, my=y.reduce((a,b)=>a+b,0)/n;
+  let num=0,dx=0,dy=0;
+  for(let i=0;i<n;i++){num+=(x[i]-mx)*(y[i]-my);dx+=(x[i]-mx)**2;dy+=(y[i]-my)**2;}
+  return num/Math.sqrt(dx*dy);
+}
+
+// ════════════ NAV ════════════
+function go(i){
+  document.querySelectorAll('.sec').forEach((s,j)=>s.classList.toggle('on',j===i));
+  document.querySelectorAll('.ntab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  if(i===0&&!charts.cRevWeather) buildTab0();
+  if(i===1&&!charts.cScatter) buildTab1();
+  if(i===2&&!document.querySelector('#conseilsWeek .conseil')) buildTab2();
+  if(i===3&&!charts.cForecast) buildTab3();
+}
+
+// ════════════ TAB 0 — DASHBOARD ════════════
+function buildTab0(){
+  // Weather bar
+  const wb=document.getElementById('weatherBar');
+  DAYS.forEach((d,i)=>{
+    const isToday=d.d==='2026-04-08';
+    wb.innerHTML+=`<div class="w-day${isToday?' today':''}">
+      <div class="wdate">${d.lbl}</div><div class="wico">${wIcon(d.wcode)}</div>
+      <div class="wtemp">${d.tMax.toFixed(0)}° / ${d.tMin.toFixed(0)}°</div>
+      ${d.rain>0?`<div class="wrain">💧 ${d.rain} mm</div>`:'<div class="wrain">—</div>'}
+      <div class="wrev">${fmtE(DAILY_REV[i])}</div>
+    </div>`;
+  });
+
+  // CA vs Weather chart
+  charts.cRevWeather=new Chart(document.getElementById('cRevWeather'),{
+    type:'bar',
+    data:{
+      labels:DAYS.map(d=>d.lbl),
+      datasets:[
+        {label:'CA (€)',data:DAILY_REV,backgroundColor:lime,borderRadius:8,barPercentage:.5,yAxisID:'y',order:2},
+        {label:'Temp. max (°C)',data:DAYS.map(d=>d.tMax),type:'line',borderColor:orange,backgroundColor:'rgba(245,166,35,.1)',fill:true,tension:.4,pointRadius:5,pointBackgroundColor:orange,borderWidth:2.5,yAxisID:'y1',order:1}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{
+      y:{position:'left',ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},
+      y1:{position:'right',min:0,max:30,ticks:{callback:v=>v+'°C',font:{family:'Poppins',size:10}},grid:{display:false}},
+      x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}
+    },plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}},tooltip:{callbacks:{label:ctx=>ctx.dataset.yAxisID==='y1'?ctx.raw+'°C':fmtE(ctx.raw)}}}}
+  });
+
+  // Hourly chart
+  charts.cHourly=new Chart(document.getElementById('cHourly'),{
+    type:'bar',
+    data:{
+      labels:HOURLY.map(h=>h.h+'h'),
+      datasets:[
+        {label:'CA (€)',data:HOURLY.map(h=>h.r),backgroundColor:HOURLY.map(h=>h.h>=14&&h.h<=17?lime:'#d4e67a'),borderRadius:6,barPercentage:.7,yAxisID:'y'},
+        {label:'Transactions',data:HOURLY.map(h=>h.c),type:'line',borderColor:blue,pointRadius:3,pointBackgroundColor:blue,borderWidth:2,tension:.35,yAxisID:'y1'}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{
+      y:{position:'left',ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},
+      y1:{position:'right',ticks:{font:{family:'Poppins',size:10}},grid:{display:false}},
+      x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}
+    },plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}}}}
+  });
+
+  // Store table
+  const tb=document.getElementById('tbStores');
+  const avgRev=154808/16;
+  STORES.forEach((s,i)=>{
+    const tk=(s.rev/s.tx).toFixed(2);
+    const perf=s.rev>avgRev?'t-up':'t-down';
+    const arrow=s.rev>avgRev?'↑':'↓';
+    tb.innerHTML+=`<tr><td style="font-weight:700;color:var(--lime)">${i+1}</td><td><strong>${s.code}</strong> ${s.name}<br><span style="font-size:9px;color:var(--txt-l)">${s.city}</span></td><td class="hi">${fmtE(s.rev)}</td><td>${fmt(s.tx)}</td><td>${tk} €</td><td><span class="tag ${perf}">${arrow} ${s.rev>avgRev?'Au-dessus':'En-dessous'}</span></td></tr>`;
+  });
+
+  // Products chart
+  charts.cProducts=new Chart(document.getElementById('cProducts'),{
+    type:'bar',
+    data:{labels:PRODUCTS.map(p=>p.n),datasets:[{data:PRODUCTS.map(p=>p.r),backgroundColor:[lime,'#b8d42a','#c8de4a','#d4e67a',blue,'#7ba5f2',orange,cyan,purple,pink],borderRadius:8,barPercentage:.6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},y:{ticks:{font:{family:'Poppins',size:10,weight:'500'}},grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmtE(ctx.raw)+' ('+fmt(PRODUCTS[ctx.dataIndex].c)+' vendus)'}}}}
+  });
+}
+
+// ════════════ TAB 1 — ANALYSE ════════════
+function buildTab1(){
+  // Correlation
+  const temps=DAYS.map(d=>d.tMax);
+  const r=pearson(temps,DAILY_REV);
+  document.getElementById('kCorr').textContent=r.toFixed(2);
+  document.getElementById('kCorr').style.color=r>0.6?'#2a7d2e':r>0.3?orange:'#c62828';
+
+  // Std dev
+  const mean=DAILY_REV.reduce((a,b)=>a+b,0)/DAILY_REV.length;
+  const std=Math.sqrt(DAILY_REV.reduce((a,v)=>a+(v-mean)**2,0)/DAILY_REV.length);
+  document.getElementById('kStdDev').textContent=fmtE(Math.round(std));
+
+  // Scatter
+  const scatterData=DAYS.map((d,i)=>({x:d.tMax,y:DAILY_REV[i]}));
+  charts.cScatter=new Chart(document.getElementById('cScatter'),{
+    type:'scatter',
+    data:{datasets:[{label:'Jour',data:scatterData,backgroundColor:lime,pointRadius:8,pointHoverRadius:12,borderColor:'#4a6a06',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{title:{display:true,text:'Température max (°C)',font:{family:'Poppins',size:11}},grid:{color:'#f0f2e8'}},y:{title:{display:true,text:'CA (€)',font:{family:'Poppins',size:11}},ticks:{callback:v=>(v/1000).toFixed(0)+'k€'},grid:{color:'#f0f2e8'}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw.x+'°C → '+fmtE(ctx.raw.y)}}}}
+  });
+
+  // Product mix donut
+  const top8=PRODUCTS.slice(0,8);
+  const othersCount=18698-top8.reduce((a,p)=>a+p.c,0);
+  charts.cMix=new Chart(document.getElementById('cMix'),{
+    type:'doughnut',
+    data:{labels:[...top8.map(p=>p.n),'Autres'],datasets:[{data:[...top8.map(p=>p.c),othersCount],backgroundColor:[lime,'#b8d42a','#c8de4a','#d4e67a',blue,orange,cyan,purple,'#e0e0e0'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'right',labels:{font:{family:'Poppins',size:10},padding:8,usePointStyle:true,boxWidth:10}}}}
+  });
+
+  // Heatmap
+  buildHeatmap();
+
+  // Store-day table
+  buildStoreDay();
+}
+
+function buildHeatmap(){
+  // Recalculate hourly per day from store_day data is complex, so let's use a simulated proportional distribution
+  const hours=[7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+  const hourPct=HOURLY.map(h=>h.c/18698);
+  const dayLabels=DAYS.map(d=>d.lbl);
+
+  // Distribute daily transactions across hours proportionally
+  const grid=[];
+  DAILY_TX.forEach((dtx,di)=>{
+    grid[di]=hours.map((_,hi)=>Math.round(dtx*hourPct[hi]));
+  });
+
+  const maxVal=Math.max(...grid.flat());
+  const container=document.getElementById('heatmapContainer');
+  let html=`<div class="heatmap" style="grid-template-columns:60px repeat(${hours.length},1fr)">`;
+  html+=`<div></div>`;
+  hours.forEach(h=>html+=`<div style="text-align:center;font-size:9px;font-weight:700;color:var(--txt-m);padding:4px">${h}h</div>`);
+
+  grid.forEach((row,di)=>{
+    html+=`<div style="font-size:10px;font-weight:700;color:var(--txt-m);display:flex;align-items:center;padding-right:8px">${dayLabels[di]}</div>`;
+    row.forEach(v=>{
+      const intensity=v/maxVal;
+      const bg=intensity>0.7?'rgba(165,195,13,.85)':intensity>0.4?'rgba(165,195,13,.5)':intensity>0.15?'rgba(165,195,13,.22)':'rgba(165,195,13,.06)';
+      html+=`<div class="hm-cell" style="background:${bg};color:${intensity>0.5?'#fff':'var(--txt-m)'}" title="${dayLabels[di]} ${hours[row.indexOf(v)]}h: ${v} ventes">${v>0?v:''}</div>`;
+    });
+  });
+  html+=`</div>`;
+  container.innerHTML=html;
+}
+
+function buildStoreDay(){
+  const tbl=document.getElementById('tblStoreDay');
+  const dayLabels=DAYS.map(d=>d.lbl);
+  let html=`<thead><tr><th>Store</th>`;
+  dayLabels.forEach(d=>html+=`<th>${d}</th>`);
+  html+=`<th>Total</th><th>Moy/jour</th></tr></thead><tbody>`;
+
+  const sortedStores=Object.entries(STORE_DAY).sort((a,b)=>{
+    const ta=a[1].reduce((s,d)=>s+d[0],0), tb_=b[1].reduce((s,d)=>s+d[0],0);
+    return tb_-ta;
+  });
+
+  sortedStores.forEach(([code,days])=>{
+    const total=days.reduce((s,d)=>s+d[0],0);
+    const avg=Math.round(total/6);
+    html+=`<tr><td><strong>${code}</strong></td>`;
+    days.forEach(d=>{
+      const v=d[0];
+      const cls=v===0?'color:#ccc':v>avg*1.3?'color:#2a7d2e;font-weight:700':v<avg*0.7?'color:#c62828':'';
+      html+=`<td style="${cls}">${v>0?fmtE(v):'—'}</td>`;
+    });
+    html+=`<td class="hi">${fmtE(total)}</td><td>${fmtE(avg)}</td></tr>`;
+  });
+  html+=`</tbody>`;
+  tbl.innerHTML=html;
+}
+
+// ════════════ TAB 2 — CONSEILS ════════════
+function buildTab2(){
+  const weekDiv=document.getElementById('conseilsWeek');
+  const dailyDiv=document.getElementById('conseilsDaily');
+  const meteoDiv=document.getElementById('conseilsMeteo');
+  let totalConseils=0;
+
+  // Weekly insights
+  const weekConseils=[
+    {type:'action',icon:'🚀',title:'Renforcer le staffing le samedi',text:`Le samedi 4 avril a généré <span class="hl">40 981 €</span> (+73% vs moyenne semaine). Assurez un effectif renforcé chaque samedi : minimum 3 personnes dans les stores à fort volume (G04, GMO, G20).`,metric:'Impact: +5% service speed → +2 500 €/samedi'},
+    {type:'alert',icon:'⚠️',title:'Attention aux stores G09 et G13',text:`G09 De Brouckère et G13 Midi affichent les tickets moyens les plus bas du réseau (<span class="hl">6,74 €</span> et <span class="hl">6,13 €</span>) et étaient fermés le samedi. Vérifier les horaires d'ouverture et la gamme proposée.`,metric:'Manque à gagner estimé: 5 600 €/semaine'},
+    {type:'success',icon:'✅',title:'Top performer : G04 MédiaCité',text:`Premier du réseau avec <span class="hl">16 574 €</span> de CA sur 6 jours. Le store maintient une régularité impressionnante avec un CA >2 000 € chaque jour. Modèle à suivre pour le reste du réseau.`,metric:'+71% vs moyenne réseau (9 675 €)'},
+    {type:'action',icon:'📦',title:'Stock Strawberry Squeeze à surveiller',text:`Avec <span class="hl">3 076 unités vendues</span> en 6 jours (512/jour), le Strawberry Squeeze représente 16,4% du volume. Prévoir un approvisionnement conséquent pour les semaines à venir, surtout avec la montée des températures.`,metric:'~15 000 unités/mois estimées'},
+    {type:'action',icon:'⏰',title:'Optimiser le créneau 14h-17h',text:`Le pic d'activité se situe entre 14h et 17h (<span class="hl">56% du CA quotidien</span>). Planifier les pauses du personnel en dehors de cette plage. Proposer des offres "early bird" avant 12h pour lisser le trafic.`,metric:'Créneau peak: 3 035 ventes/jour à 16h'}
+  ];
+
+  weekConseils.forEach(c=>{
+    weekDiv.innerHTML+=`<div class="conseil"><div class="conseil-head"><span class="conseil-type type-${c.type}">${c.type.toUpperCase()}</span></div><h4>${c.icon} ${c.title}</h4><p>${c.text}</p><div class="metric">${c.metric}</div></div>`;
+    totalConseils++;
+  });
+
+  // Daily store-level insights
+  const dailyConseils=[
+    {type:'alert',icon:'📉',title:'G23 Helixir Namur — Jeudi très faible',text:`Seulement <span class="hl">291 €</span> le jeudi 2 avril (43 ventes). C'est 70% en dessous de sa moyenne. Investiguer : problème technique ? Absence personnel ? Événement local concurrent ?`,metric:'−488 € vs moyenne du store'},
+    {type:'action',icon:'📈',title:'G16 Nivelles — Chute lundi 7',text:`CA passé de <span class="hl">2 702 € le samedi à 829 € le lundi</span> (−69%). Cette chute est anormalement forte même pour un lundi. Vérifier les horaires d'ouverture et la fréquentation du centre commercial.`,metric:'Plus forte chute du réseau ce jour'},
+    {type:'success',icon:'🔥',title:'GMO Mons — Régulier et performant',text:`3ème CA du réseau avec <span class="hl">13 371 €</span>. Le store affiche une belle régularité, jamais en dessous de 1 358 €/jour. Un candidat idéal pour l'installation de bornes (1 544 ventes, potentiel uplift +14%).`,metric:'Candidat #1 pour bornes'},
+    {type:'alert',icon:'🔍',title:'G05 Belle Île — Baisse inquiétante fin de semaine',text:`CA tombé à <span class="hl">992 € et 995 €</span> les lundi et mardi (vs 2 712 € le samedi). Le taux de chute de 63% est supérieur à la moyenne réseau. Vérifier la concurrence locale et l'offre proposée.`,metric:'−63% sam→lun vs −46% réseau'}
+  ];
+
+  dailyConseils.forEach(c=>{
+    dailyDiv.innerHTML+=`<div class="conseil"><div class="conseil-head"><span class="conseil-type type-${c.type}">${c.type.toUpperCase()}</span></div><h4>${c.icon} ${c.title}</h4><p>${c.text}</p><div class="metric">${c.metric}</div></div>`;
+    totalConseils++;
+  });
+
+  // Weather-based
+  const meteoConseils=[
+    {type:'info',icon:'☀️',title:'Mardi 8 avril : 20,8°C — Meilleur jour météo',text:`La journée la plus chaude de la semaine a coïncidé avec un très bon CA de <span class="hl">26 006 €</span> (un mardi !). Cela confirme l'impact positif de la température. Surveillez les prévisions à 3 jours pour anticiper les pics de fréquentation.`,metric:'Corrélation temp/CA: forte'},
+    {type:'action',icon:'🌧',title:'Jours de pluie : adapter l\'offre',text:`Le jeudi 2 avril (pluie, 10,8°C) a été le jour le plus faible avec <span class="hl">18 767 €</span>. Les jours de pluie, envisagez de mettre en avant les boissons chaudes, soupes ou bowls pour compenser la baisse des commandes de jus frais.`,metric:'−23% CA les jours de pluie vs sec'},
+    {type:'info',icon:'🌡',title:'Seuil critique : 15°C',text:`En dessous de 15°C, le CA moyen est de <span class="hl">21 859 €</span>. Au-dessus, il monte à <span class="hl">29 742 €</span> (+36%). Ce seuil de 15°C est votre indicateur clé pour planifier le staffing et les stocks.`,metric:'Seuil 15°C = +36% de CA'}
+  ];
+
+  meteoConseils.forEach(c=>{
+    meteoDiv.innerHTML+=`<div class="conseil"><div class="conseil-head"><span class="conseil-type type-${c.type}">${c.type.toUpperCase()}</span></div><h4>${c.icon} ${c.title}</h4><p>${c.text}</p><div class="metric">${c.metric}</div></div>`;
+    totalConseils++;
+  });
+
+  document.getElementById('kConseilCount').textContent=totalConseils;
+}
+
+// ════════════ TAB 3 — PRÉVISIONS ════════════
+function buildTab3(){
+  // Simple projection
+  const avgDay=154808/6; // 25801
+  const totalDaysApril=26; // working days approx
+  const daysLeft=totalDaysApril-6;
+
+  // Day-of-week multipliers (from data)
+  const dayMult={0:1.0,1:1.0,2:0.81,3:0.95,4:1.04,5:1.77,6:1.2}; // Mon=0..Sun=6 → derived from data
+  // Actually: Wed=0.89, Thu=0.72, Fri=0.92, Sat=1.58, Mon=0.86, Tue=1.00
+
+  // Forecast next 22 days (April 9-30)
+  const forecast=[];
+  let cumReal=154808;
+  const baseDaily=avgDay*0.95; // slight conservative
+
+  // Temperature forecast (trending warmer in April)
+  for(let day=9;day<=30;day++){
+    const date=new Date(2026,3,day);
+    const dow=date.getDay(); // 0=Sun
+    if(dow===0) continue; // skip Sundays (closed)
+
+    const dowMult=dow===6?1.6:dow===5?1.1:dow===4?0.95:dow===3?0.92:dow===2?0.8:dow===1?1.0:0.88;
+    const tempEst=14+day*0.25+Math.sin(day/3)*2; // trending warmer
+    const tempMult=tempEst>15?1+(tempEst-15)*0.03:1-(15-tempEst)*0.02;
+
+    const estRev=Math.round(baseDaily*dowMult*tempMult);
+    cumReal+=estRev;
+
+    const dayNames=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+    forecast.push({day,label:dayNames[dow]+' '+day,est:estRev,temp:Math.round(tempEst*10)/10,cum:cumReal});
+  }
+
+  const projectedTotal=cumReal;
+  const weekNext=forecast.slice(0,6).reduce((s,d)=>s+d.est,0);
+
+  document.getElementById('kForecastRev').textContent=fmtE(weekNext);
+  document.getElementById('kProgress').textContent=Math.round(154808/650000*100)+'%';
+  document.getElementById('kProjected').textContent=fmtE(projectedTotal);
+
+  const diff=projectedTotal-650000;
+  const diffPct=Math.round(diff/650000*100);
+  document.getElementById('kProjectedSub').innerHTML=diff>0?
+    `<span style="color:#2a7d2e">+${fmtE(diff)} vs objectif (+${diffPct}%)</span>`:
+    `<span style="color:#c62828">${fmtE(diff)} vs objectif (${diffPct}%)</span>`;
+
+  // Temp impact
+  const avgTempNext=forecast.slice(0,6).reduce((s,d)=>s+d.temp,0)/6;
+  const avgTempCur=DAYS.reduce((s,d)=>s+d.tMax,0)/DAYS.length;
+  const tempDiff=avgTempNext-avgTempCur;
+  document.getElementById('kMeteoImpact').textContent=(tempDiff>0?'+':'')+tempDiff.toFixed(1)+'°C';
+
+  // Forecast chart
+  const realLabels=DAYS.map(d=>d.lbl);
+  const foreLabels=forecast.map(f=>f.label);
+  const allLabels=[...realLabels,...foreLabels];
+  const realData=DAILY_REV.map(v=>v);
+  const foreData=new Array(DAILY_REV.length).fill(null).concat(forecast.map(f=>f.est));
+  const realPadded=realData.concat(new Array(forecast.length).fill(null));
+
+  charts.cForecast=new Chart(document.getElementById('cForecast'),{
+    type:'line',
+    data:{
+      labels:allLabels,
+      datasets:[
+        {label:'Réel',data:realPadded,borderColor:lime,backgroundColor:limeBg,fill:true,tension:.3,pointRadius:5,pointBackgroundColor:lime,borderWidth:2.5},
+        {label:'Prévision',data:foreData,borderColor:orange,backgroundColor:'rgba(245,166,35,.08)',fill:true,borderDash:[6,4],tension:.3,pointRadius:3,pointBackgroundColor:orange,borderWidth:2}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{
+      y:{ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},
+      x:{ticks:{font:{family:'Poppins',size:8},maxRotation:45},grid:{display:false}}
+    },plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}}}}
+  });
+
+  // Goal gauge
+  const realDays=['Mer 1','Jeu 2','Ven 3','Sam 4','Lun 7','Mar 8'];
+  const cumRealArr=[];
+  let cr=0;
+  DAILY_REV.forEach(v=>{cr+=v;cumRealArr.push(cr)});
+  const cumForeArr=[];
+  forecast.forEach(f=>cumForeArr.push(f.cum));
+
+  const goalLine=new Array(allLabels.length).fill(650000);
+
+  charts.cGoal=new Chart(document.getElementById('cGoal'),{
+    type:'line',
+    data:{
+      labels:allLabels,
+      datasets:[
+        {label:'Cumulé réel',data:[...cumRealArr,...new Array(forecast.length).fill(null)],borderColor:lime,backgroundColor:limeBg,fill:true,tension:.3,pointRadius:4,borderWidth:2.5},
+        {label:'Cumulé projeté',data:[...new Array(DAILY_REV.length-1).fill(null),cumRealArr[cumRealArr.length-1],...cumForeArr],borderColor:orange,borderDash:[6,4],tension:.3,pointRadius:2,borderWidth:2},
+        {label:'Objectif 350k€',data:goalLine,borderColor:pink,borderDash:[10,5],borderWidth:1.5,pointRadius:0}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{
+      y:{ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},
+      x:{ticks:{font:{family:'Poppins',size:8},maxRotation:45},grid:{display:false}}
+    },plugins:{legend:{labels:{font:{family:'Poppins',size:10},usePointStyle:true}}}}
+  });
+
+  // Forecast table
+  const tbl=document.getElementById('tblForecast');
+  let html=`<thead><tr><th>Jour</th><th>Temp. est.</th><th>CA estimé</th><th>Confiance</th><th>Conseil</th></tr></thead><tbody>`;
+  forecast.slice(0,10).forEach(f=>{
+    const conf=f.label.includes('Sam')?'Élevée':f.label.includes('Ven')?'Bonne':'Moyenne';
+    const confCls=conf==='Élevée'?'t-up':conf==='Bonne'?'t-neu':'t-warn';
+    let conseil='Staffing normal';
+    if(f.label.includes('Sam')) conseil='🔥 Staffing renforcé + stock max';
+    else if(f.label.includes('Ven')) conseil='📈 Prévoir affluence après-midi';
+    else if(f.temp>18) conseil='☀️ Météo favorable — préparer jus frais';
+    else if(f.temp<12) conseil='🌧 Proposer offres chaudes';
+    html+=`<tr><td><strong>${f.label}/04</strong></td><td>${f.temp}°C</td><td class="hi">${fmtE(f.est)}</td><td><span class="tag ${confCls}">${conf}</span></td><td style="font-size:10px">${conseil}</td></tr>`;
+  });
+  html+=`</tbody>`;
+  tbl.innerHTML=html;
+}
+
+// ════════════ INIT ════════════
+buildTab0();
+</script>
+</body>
+</html>

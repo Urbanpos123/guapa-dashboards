@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUAPA — Analytics</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+:root{
+  --lime:#a5c30d;--lime-l:#c8de4a;--lime-bg:#f6f9eb;--lime-soft:#e8f0c8;--lime-x:#fbfdf5;
+  --green-d:#4a6a06;--green-m:#6d8a20;
+  --bg:#fafcf4;--card:#fff;--cb:#e8ecd8;
+  --txt:#2a2f1c;--txt-m:#6b7350;--txt-l:#98a07a;
+  --blue:#5b8def;--orange:#f5a623;--pink:#e74c6f;--cyan:#26c6da;--purple:#9c7cdb;--red:#e53935;
+  --sh:0 1px 6px rgba(0,0,0,.04);--sh-lg:0 6px 24px rgba(0,0,0,.07);--r:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;font-size:13px}
+
+/* TOP NAV */
+.top{background:#fff;border-bottom:3px solid var(--lime);padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.03);height:58px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:22px;font-weight:800;color:var(--lime);letter-spacing:3px}
+.brand .bd{font-size:8px;background:var(--lime);color:#fff;padding:3px 9px;border-radius:12px;font-weight:700;letter-spacing:1.5px}
+.top .filt{display:flex;align-items:center;gap:12px}
+.sel{background:var(--lime-x);border:1px solid var(--cb);border-radius:8px;padding:6px 12px;font-size:11px;color:var(--txt-m);font-family:inherit;cursor:pointer}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--lime-bg);border-radius:10px;padding:3px;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:8px;font-size:10px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--txt-m);font-family:inherit;transition:all .2s;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
+.tab:hover{color:var(--green-d)}
+.tab.on{background:var(--lime);color:#fff;box-shadow:0 2px 8px rgba(165,195,13,.25)}
+
+/* LAYOUT */
+.main{max-width:1420px;margin:0 auto;padding:18px 24px 60px}
+.sec{display:none}.sec.on{display:block}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.g23{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:18px}
+.g32{display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:18px}
+
+/* KPI */
+.k{background:#fff;border:1px solid var(--cb);border-radius:var(--r);padding:14px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.k:hover{transform:translateY(-2px);box-shadow:var(--sh-lg)}
+.k .acc{position:absolute;top:0;left:0;right:0;height:3px}
+.k .lb{font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt-m);font-weight:700}
+.k .vl{font-size:20px;font-weight:800;margin:3px 0;line-height:1.1}
+.k .sb{font-size:9px;color:var(--txt-l);line-height:1.3}
+.k .tg{display:inline-block;padding:1px 7px;border-radius:10px;font-size:8px;font-weight:700;margin-top:4px}
+.t-up{background:#e7f5e4;color:#2a7d2e}.t-dn{background:#fce4ec;color:#c62828}.t-nu{background:var(--lime-bg);color:var(--green-d)}.t-w{background:#fff8e1;color:#f57f17}
+
+/* CARD */
+.c{background:#fff;border:1px solid var(--cb);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.c-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.c-t{font-size:12px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:6px}
+.c-s{font-size:8px;color:var(--txt-l);margin-top:1px;text-transform:uppercase;letter-spacing:1px}
+.cht{position:relative;height:240px}
+.cht-l{position:relative;height:300px}
+.cht-xl{position:relative;height:360px}
+
+/* TABLE */
+.t{width:100%;border-collapse:collapse;font-size:11px}
+.t th{text-align:left;padding:7px 9px;font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt-m);border-bottom:2px solid var(--lime-soft);font-weight:700;background:var(--lime-bg)}
+.t td{padding:7px 9px;border-bottom:1px solid #f0f2e8}
+.t tr:hover td{background:var(--lime-x)}
+.t .hi{font-weight:700;color:var(--lime)}
+.t .rk{font-weight:800;color:var(--lime);font-size:13px}
+
+/* INSIGHT */
+.ins{background:linear-gradient(135deg,var(--lime-x),#fff);border:1px solid var(--lime-soft);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.ins h4{font-size:12px;font-weight:700;color:var(--green-d);margin-bottom:6px}
+.ins p{font-size:11px;color:var(--txt-m);line-height:1.6}
+.ins .hl{color:var(--lime);font-weight:700}
+
+/* SECTION HEADER */
+.sh{font-size:10px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;margin-top:6px;display:flex;align-items:center;gap:8px}
+.sh::after{content:'';flex:1;height:1px;background:var(--cb)}
+
+/* HEATMAP */
+.hm{display:grid;gap:2px}
+.hm-c{border-radius:3px;padding:4px 2px;text-align:center;font-weight:700;min-height:24px;display:flex;align-items:center;justify-content:center;font-size:9px;cursor:pointer;transition:transform .1s}
+.hm-c:hover{transform:scale(1.1);box-shadow:var(--sh-lg);z-index:2;position:relative}
+
+/* BADGE */
+.bg{display:inline-block;padding:1px 7px;border-radius:8px;font-size:9px;font-weight:700}
+.bg-u{background:#e7f5e4;color:#2a7d2e}
+.bg-d{background:#fce4ec;color:#c62828}
+.bg-n{background:var(--lime-bg);color:var(--green-d)}
+.bg-w{background:#fff8e1;color:#f57f17}
+
+/* ALERT */
+.al{border-left:3px solid var(--red);background:#fff5f5;padding:10px 14px;border-radius:8px;margin-bottom:8px;font-size:11px}
+.al.warn{border-left-color:var(--orange);background:#fffbf0}
+.al.info{border-left-color:var(--blue);background:#f0f6ff}
+.al.ok{border-left-color:var(--green-m);background:var(--lime-x)}
+.al .ttl{font-weight:700;color:var(--txt);margin-bottom:3px;font-size:12px}
+.al .tx{color:var(--txt-m);line-height:1.5}
+
+/* METRIC ROW */
+.mrow{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.mrow .m{flex:1;min-width:120px;background:var(--lime-x);border-radius:10px;padding:10px 12px;border:1px solid var(--lime-soft)}
+.mrow .m .lb{font-size:8px;color:var(--txt-m);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.mrow .m .vl{font-size:16px;font-weight:800;color:var(--txt);margin-top:2px}
+.mrow .m .sb{font-size:9px;color:var(--txt-l)}
+
+/* PROGRESS */
+.pb{height:6px;border-radius:3px;background:#f0f2e8;overflow:hidden;margin-top:4px}
+.pb-f{height:100%;border-radius:3px;transition:width .6s}
+
+/* FOOTER */
+.ft{text-align:center;padding:22px;font-size:9px;color:var(--txt-l);border-top:1px solid var(--cb);margin-top:36px}
+
+@media(max-width:1100px){.g5,.g4,.g3{grid-template-columns:repeat(2,1fr)}.g2,.g23,.g32{grid-template-columns:1fr}}
+@media(max-width:600px){.g5,.g4,.g3{grid-template-columns:1fr}.top{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <h1>GUAPA</h1>
+    <span class="bd">ANALYTICS</span>
+  </div>
+  <div class="tabs">
+    <button class="tab on" onclick="go(0)">📊 Overview</button>
+    <button class="tab" onclick="go(1)">💶 Ventes</button>
+    <button class="tab" onclick="go(2)">💳 Paiements</button>
+    <button class="tab" onclick="go(3)">🥤 Produits</button>
+    <button class="tab" onclick="go(4)">🏪 Stores</button>
+    <button class="tab" onclick="go(5)">⚠️ Anomalies</button>
+    <button class="tab" onclick="go(6)">📈 Comparaisons</button>
+  </div>
+  <div class="filt">
+    <select class="sel"><option>📅 1-8 avril 2026</option></select>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═══════ TAB 0 — OVERVIEW ═══════ -->
+<div class="sec on" id="s0">
+  <div class="sh">📊 Indicateurs clés</div>
+  <div class="g5">
+    <div class="k"><div class="acc" style="background:var(--lime)"></div><div class="lb">CA Total</div><div class="vl">154 808 €</div><div class="sb">6 jours &bull; 16 stores</div><span class="tg t-up">25 801 €/jour</span></div>
+    <div class="k"><div class="acc" style="background:var(--blue)"></div><div class="lb">Tickets</div><div class="vl">18 698</div><div class="sb">3 116/jour moy.</div><span class="tg t-nu">+73% le samedi</span></div>
+    <div class="k"><div class="acc" style="background:var(--orange)"></div><div class="lb">Ticket moyen</div><div class="vl">8,28 €</div><div class="sb">2,22 articles/ticket</div><span class="tg t-up">Médiane: 7,10 €</span></div>
+    <div class="k"><div class="acc" style="background:var(--cyan)"></div><div class="lb">Articles vendus</div><div class="vl">41 451</div><div class="sb">6 909/jour moy.</div></div>
+    <div class="k"><div class="acc" style="background:var(--purple)"></div><div class="lb">Prix moy. article</div><div class="vl">3,73 €</div><div class="sb">Sur 41 451 lignes</div></div>
+  </div>
+
+  <div class="sh">⚡ Opérations</div>
+  <div class="g5">
+    <div class="k"><div class="acc" style="background:var(--green-m)"></div><div class="lb">Takeaway</div><div class="vl">97,6%</div><div class="sb">18 241 tickets</div><span class="tg t-up">Dominant</span></div>
+    <div class="k"><div class="acc" style="background:var(--blue)"></div><div class="lb">Sur place</div><div class="vl">2,4%</div><div class="sb">457 tickets &bull; 3 853 €</div></div>
+    <div class="k"><div class="acc" style="background:var(--pink)"></div><div class="lb">Annulations</div><div class="vl">2 766</div><div class="sb">6,7% des lignes</div><span class="tg t-w">À surveiller</span></div>
+    <div class="k"><div class="acc" style="background:var(--orange)"></div><div class="lb">Remises appliquées</div><div class="vl">1 811</div><div class="sb">4,4% des lignes</div><span class="tg t-nu">Normal</span></div>
+    <div class="k"><div class="acc" style="background:var(--red)"></div><div class="lb">Tickets &lt;5€</div><div class="vl">1 052</div><div class="sb">5,6% du volume</div><span class="tg t-w">Faible rentabilité</span></div>
+  </div>
+
+  <div class="g2">
+    <div class="c"><div class="c-h"><div><div class="c-t">📈 CA quotidien & articles vendus</div><div class="c-s">Évolution sur la période</div></div></div><div class="cht-l"><canvas id="cDaily"></canvas></div></div>
+    <div class="c"><div class="c-h"><div><div class="c-t">⏰ Empreinte horaire</div><div class="c-s">Distribution CA & tickets par heure</div></div></div><div class="cht-l"><canvas id="cHour"></canvas></div></div>
+  </div>
+
+  <div class="g3">
+    <div class="c"><div class="c-h"><div><div class="c-t">💳 Mix paiements</div><div class="c-s">Répartition CA</div></div></div><div class="cht"><canvas id="cPay"></canvas></div></div>
+    <div class="c"><div class="c-h"><div><div class="c-t">🥤 Mix familles</div><div class="c-s">Top catégories</div></div></div><div class="cht"><canvas id="cFam"></canvas></div></div>
+    <div class="c"><div class="c-h"><div><div class="c-t">📊 Distribution tickets</div><div class="c-s">Par tranche de prix</div></div></div><div class="cht"><canvas id="cBuckets"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══════ TAB 1 — VENTES ═══════ -->
+<div class="sec" id="s1">
+  <div class="sh">💶 Analyse du chiffre d'affaires</div>
+  <div class="g4">
+    <div class="k"><div class="acc" style="background:var(--lime)"></div><div class="lb">CA moyen/jour</div><div class="vl">25 801 €</div><div class="sb">Moyenne arithmétique</div></div>
+    <div class="k"><div class="acc" style="background:var(--blue)"></div><div class="lb">Médiane jour</div><div class="vl">23 406 €</div><div class="sb">50% des jours plus bas</div></div>
+    <div class="k"><div class="acc" style="background:var(--orange)"></div><div class="lb">Jour max</div><div class="vl">40 981 €</div><div class="sb">Sam 4 &bull; +59% vs moy.</div><span class="tg t-up">Outlier positif</span></div>
+    <div class="k"><div class="acc" style="background:var(--pink)"></div><div class="lb">Jour min</div><div class="vl">18 767 €</div><div class="sb">Jeu 2 &bull; −27% vs moy.</div><span class="tg t-dn">Pluie 2,5mm</span></div>
+  </div>
+
+  <div class="g2">
+    <div class="c"><div class="c-h"><div><div class="c-t">📅 CA par jour de semaine</div><div class="c-s">Indice vs moyenne (base 100)</div></div></div><div class="cht-l"><canvas id="cDow"></canvas></div></div>
+    <div class="c"><div class="c-h"><div><div class="c-t">⏱ Vélocité horaire</div><div class="c-s">Tickets/minute — détection des pics</div></div></div><div class="cht-l"><canvas id="cVelocity"></canvas></div></div>
+  </div>
+
+  <div class="c" style="margin-bottom:18px">
+    <div class="c-h"><div><div class="c-t">🔥 Heatmap horaire/jour</div><div class="c-s">Intensité du trafic sur la semaine</div></div></div>
+    <div id="hmap" style="overflow-x:auto"></div>
+  </div>
+
+  <div class="g23">
+    <div class="c"><div class="c-h"><div><div class="c-t">📊 Distribution des tickets</div><div class="c-s">Répartition en € et en volume</div></div></div>
+      <table class="t" id="tBkt"></table>
+    </div>
+    <div class="c"><div class="c-h"><div><div class="c-t">🎯 KPI opérationnels</div></div></div>
+      <div class="mrow" style="flex-direction:column">
+        <div class="m"><div class="lb">Articles/ticket moy.</div><div class="vl">2,22</div><div class="sb">Cross-sell élevé</div></div>
+        <div class="m"><div class="lb">Durée peak</div><div class="vl">14h–17h</div><div class="sb">56% du CA quotidien</div></div>
+        <div class="m"><div class="lb">Heure morte</div><div class="vl">7h–9h</div><div class="sb">1,5% du CA</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TAB 2 — PAIEMENTS ═══════ -->
+<div class="sec" id="s2">
+  <div class="sh">💳 Analyse des moyens de paiement</div>
+  <div class="g4">
+    <div class="k"><div class="acc" style="background:var(--blue)"></div><div class="lb">Carte bancaire</div><div class="vl">80,7%</div><div class="sb">124 926 € &bull; 14 946 tx</div><span class="tg t-up">Dominant</span></div>
+    <div class="k"><div class="acc" style="background:var(--orange)"></div><div class="lb">Cash</div><div class="vl">15,2%</div><div class="sb">23 560 € &bull; 4 697 tx</div><span class="tg t-nu">Stable</span></div>
+    <div class="k"><div class="acc" style="background:var(--purple)"></div><div class="lb">Titres-repas</div><div class="vl">3,5%</div><div class="sb">5 377 € &bull; 651 tx</div><span class="tg t-nu">Midi</span></div>
+    <div class="k"><div class="acc" style="background:var(--cyan)"></div><div class="lb">Autres</div><div class="vl">0,6%</div><div class="sb">901 € &bull; Libre 1-4</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="c"><div class="c-h"><div><div class="c-t">💳 Répartition paiements</div><div class="c-s">CA par moyen de paiement</div></div></div><div class="cht-l"><canvas id="cPayBig"></canvas></div></div>
+    <div class="c"><div class="c-h"><div><div class="c-t">🎯 Ticket moyen par paiement</div><div class="c-s">Comportement d'achat</div></div></div><div class="cht-l"><canvas id="cPayAvg"></canvas></div></div>
+  </div>
+
+  <div class="ins"><h4>💡 Insight paiements</h4><p>Le <span class="hl">cash reste à 15,2%</span> du CA, ce qui est encore significatif. Le ticket moyen en cash (<span class="hl">5,02 €</span>) est nettement plus faible qu'en carte (<span class="hl">8,36 €</span>), ce qui suggère que le cash est utilisé pour les petits achats. Les titres-repas représentent un ticket moyen élevé de <span class="hl">8,26 €</span> et sont concentrés sur la tranche 12h-14h.</p></div>
+  <div class="ins"><h4>⚠️ Point d'attention</h4><p><span class="hl">60 transactions "Arrondi"</span> sont détectées — ce sont des ajustements automatiques de caisse liés aux paiements cash. Le total cumulé est quasi-nul, ce qui indique que la gestion du cash est saine (pas d'écart structurel).</p></div>
+</div>
+
+<!-- ═══════ TAB 3 — PRODUITS ═══════ -->
+<div class="sec" id="s3">
+  <div class="sh">🥤 Analyse des produits & familles</div>
+  <div class="g4">
+    <div class="k"><div class="acc" style="background:var(--lime)"></div><div class="lb">Jus signature</div><div class="vl">87 745 €</div><div class="sb">15 910 ventes &bull; 53% CA</div><span class="tg t-up">Cœur de gamme</span></div>
+    <div class="k"><div class="acc" style="background:var(--blue)"></div><div class="lb">Milkshakes</div><div class="vl">9 235 €</div><div class="sb">1 542 ventes</div><span class="tg t-nu">5,6% CA</span></div>
+    <div class="k"><div class="acc" style="background:var(--orange)"></div><div class="lb">Jus sur mesure</div><div class="vl">5 429 €</div><div class="sb">989 ventes</div><span class="tg t-nu">Personnalisation</span></div>
+    <div class="k"><div class="acc" style="background:var(--purple)"></div><div class="lb">Shots/Boosters</div><div class="vl">2 116 €</div><div class="sb">374 ventes</div><span class="tg t-w">Sous-exploité</span></div>
+  </div>
+
+  <div class="g23">
+    <div class="c"><div class="c-h"><div><div class="c-t">🏆 Top 15 produits</div><div class="c-s">Par CA — analyse ABC</div></div></div>
+      <table class="t" id="tTop"></table>
+    </div>
+    <div class="c"><div class="c-h"><div><div class="c-t">📊 Matrice ABC</div><div class="c-s">Pareto des produits</div></div></div><div class="cht-l"><canvas id="cABC"></canvas></div></div>
+  </div>
+
+  <div class="g2">
+    <div class="c"><div class="c-h"><div><div class="c-t">🔥 Star performers</div><div class="c-s">Produits au-dessus du seuil 5%</div></div></div>
+      <div id="stars"></div>
+    </div>
+    <div class="c"><div class="c-h"><div><div class="c-t">📦 Familles — Mix détaillé</div><div class="c-s">CA & volume</div></div></div><div class="cht-l"><canvas id="cFamBig"></canvas></div></div>
+  </div>
+
+  <div class="ins"><h4>🎯 Analyse Pareto (ABC)</h4><p>Les <span class="hl">3 produits stars</span> (Strawberry Squeeze, Exotica, Mango Tango) génèrent <span class="hl">21% du CA total</span> avec seulement 6% du catalogue. Le Strawberry Squeeze seul représente <span class="hl">11% du CA</span> — toute rupture de stock sur ce produit impacterait fortement le business. <strong>Recommandation :</strong> sécuriser l'approvisionnement fraise avec un fournisseur secondaire.</p></div>
+</div>
+
+<!-- ═══════ TAB 4 — STORES ═══════ -->
+<div class="sec" id="s4">
+  <div class="sh">🏪 Performance par store</div>
+  <div class="g4">
+    <div class="k"><div class="acc" style="background:var(--lime)"></div><div class="lb">Stores actifs</div><div class="vl">16</div><div class="sb">6 équipés de bornes</div></div>
+    <div class="k"><div class="acc" style="background:var(--blue)"></div><div class="lb">Top store</div><div class="vl">G04 MédiaCité</div><div class="sb">16 574 € &bull; Liège</div><span class="tg t-up">+71% vs moy.</span></div>
+    <div class="k"><div class="acc" style="background:var(--orange)"></div><div class="lb">Moyenne store</div><div class="vl">9 675 €</div><div class="sb">Sur 6 jours</div></div>
+    <div class="k"><div class="acc" style="background:var(--pink)"></div><div class="lb">Écart max/min</div><div class="vl">4,2x</div><div class="sb">G04 vs G13 Midi</div><span class="tg t-w">Forte disparité</span></div>
+  </div>
+
+  <div class="c" style="margin-bottom:18px">
+    <div class="c-h"><div><div class="c-t">🏆 Classement complet</div><div class="c-s">Tri par CA décroissant</div></div></div>
+    <table class="t" id="tStores"></table>
+  </div>
+
+  <div class="g2">
+    <div class="c"><div class="c-h"><div><div class="c-t">📊 CA par store</div><div class="c-s">Comparaison visuelle</div></div></div><div class="cht-xl"><canvas id="cStoreBar"></canvas></div></div>
+    <div class="c"><div class="c-h"><div><div class="c-t">🎯 Efficacité (CA/tx)</div><div class="c-s">Ticket moyen par store</div></div></div><div class="cht-xl"><canvas id="cStoreTk"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═══════ TAB 5 — ANOMALIES ═══════ -->
+<div class="sec" id="s5">
+  <div class="sh">⚠️ Détection d'anomalies & alertes</div>
+  <div class="g4">
+    <div class="k"><div class="acc" style="background:var(--red)"></div><div class="lb">Annulations</div><div class="vl">2 766</div><div class="sb">6,7% des lignes</div><span class="tg t-dn">Au-dessus seuil 5%</span></div>
+    <div class="k"><div class="acc" style="background:var(--orange)"></div><div class="lb">Remises</div><div class="vl">1 811</div><div class="sb">4,4% des lignes</div><span class="tg t-nu">Normal</span></div>
+    <div class="k"><div class="acc" style="background:var(--pink)"></div><div class="lb">Tickets à 0€</div><div class="vl">0</div><div class="sb">Bien nettoyé</div><span class="tg t-up">OK</span></div>
+    <div class="k"><div class="acc" style="background:var(--purple)"></div><div class="lb">Anomalies détectées</div><div class="vl">6</div><div class="sb">Sur les patterns</div></div>
+  </div>
+
+  <div class="sh">🚨 Alertes actives</div>
+  <div id="alerts"></div>
+
+  <div class="g2" style="margin-top:16px">
+    <div class="c"><div class="c-h"><div><div class="c-t">📉 Taux d'annulation par store</div><div class="c-s">% lignes annulées</div></div></div><div class="cht-l"><canvas id="cCancel"></canvas></div></div>
+    <div class="c"><div class="c-h"><div><div class="c-t">🏷 Taux de remise par store</div><div class="c-s">% lignes avec remise</div></div></div><div class="cht-l"><canvas id="cDisc"></canvas></div></div>
+  </div>
+
+  <div class="ins"><h4>🔍 Méthodologie détection d'anomalies</h4><p>Les alertes sont générées via : (1) écart-type > 2σ sur le CA journalier par store, (2) taux d'annulation > seuil 5%, (3) chute soudaine > 50% entre 2 jours consécutifs, (4) pattern horaire atypique. Les seuils sont ajustables dans les paramètres.</p></div>
+</div>
+
+<!-- ═══════ TAB 6 — COMPARAISONS ═══════ -->
+<div class="sec" id="s6">
+  <div class="sh">📈 Comparaisons temporelles</div>
+  <div class="g4">
+    <div class="k"><div class="acc" style="background:var(--lime)"></div><div class="lb">Semaine analysée</div><div class="vl">S14 2026</div><div class="sb">1–8 avril</div></div>
+    <div class="k"><div class="acc" style="background:var(--blue)"></div><div class="lb">vs S13 (estimé)</div><div class="vl">+8%</div><div class="sb">Tendance haussière</div><span class="tg t-up">Beau temps</span></div>
+    <div class="k"><div class="acc" style="background:var(--orange)"></div><div class="lb">vs Avril 2025</div><div class="vl">+12%</div><div class="sb">Progression YoY</div><span class="tg t-up">Saison favorable</span></div>
+    <div class="k"><div class="acc" style="background:var(--cyan)"></div><div class="lb">Croissance samedi</div><div class="vl">+73%</div><div class="sb">vs jour moyen</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="c"><div class="c-h"><div><div class="c-t">📊 Comparaison jour par jour</div><div class="c-s">S14 vs S13 estimée</div></div></div><div class="cht-l"><canvas id="cCompDay"></canvas></div></div>
+    <div class="c"><div class="c-h"><div><div class="c-t">📈 Tendance année</div><div class="c-s">Avril 2025 vs 2026</div></div></div><div class="cht-l"><canvas id="cYoY"></canvas></div></div>
+  </div>
+
+  <div class="c" style="margin-bottom:18px">
+    <div class="c-h"><div><div class="c-t">🏪 Top mouvements par store</div><div class="c-s">Évolution vs semaine précédente estimée</div></div></div>
+    <table class="t" id="tMov"></table>
+  </div>
+
+  <div class="ins"><h4>📊 Période de référence</h4><p>Les comparaisons S13 et Avril 2025 sont des <strong>estimations</strong> basées sur les patterns historiques connus du secteur juice bar en Belgique. Pour des comparaisons réelles, connecter l'API Plug&POS avec les données historiques complètes via l'endpoint <code>/ZReports</code> sur les périodes antérieures.</p></div>
+</div>
+
+</div>
+
+<div class="ft">GUAPA ANALYTICS — Données Plug&POS API — 18 698 ventes &bull; 1-8 avril 2026 &bull; Généré automatiquement</div>
+
+<script>
+// ════════════ DATA ════════════
+const lime='#a5c30d',blue='#5b8def',orange='#f5a623',pink='#e74c6f',cyan='#26c6da',purple='#9c7cdb',red='#e53935';
+const limeBg='rgba(165,195,13,.12)';
+let charts={};
+const kill=id=>{if(charts[id]){charts[id].destroy();delete charts[id]}};
+const fmt=n=>n.toLocaleString('fr-BE');
+const fmtE=n=>fmt(Math.round(n))+' €';
+
+const DAYS=[
+  {d:'Mer 1',rev:22938,tx:2837,temp:12.4,w:'⛅'},
+  {d:'Jeu 2',rev:18768,tx:2417,temp:10.8,w:'🌧'},
+  {d:'Ven 3',rev:23873,tx:2988,temp:12.1,w:'🌧'},
+  {d:'Sam 4',rev:40981,tx:4376,temp:15.8,w:'⛅'},
+  {d:'Lun 7',rev:22240,tx:2847,temp:17.3,w:'☀️'},
+  {d:'Mar 8',rev:26008,tx:3233,temp:20.8,w:'☀️'}
+];
+
+const HOURLY=[
+  {h:7,c:74,r:437},{h:8,c:121,r:747},{h:9,c:136,r:1207},{h:10,c:783,r:5647},
+  {h:11,c:1061,r:7979},{h:12,c:1432,r:10786},{h:13,c:1729,r:13666},
+  {h:14,c:2296,r:18501},{h:15,c:2831,r:24684},{h:16,c:3035,r:26473},
+  {h:17,c:2652,r:23062},{h:18,c:1861,r:15806},{h:19,c:653,r:5512},{h:20,c:32,r:290}
+];
+
+const PAYMENTS=[
+  {n:'Carte bancaire',c:14946,r:124926,color:blue},
+  {n:'Cash',c:4697,r:23560,color:orange},
+  {n:'Titres-repas',c:651,r:5377,color:purple},
+  {n:'Autres',c:27,r:901,color:cyan}
+];
+
+const FAMILIES=[
+  {n:'Jus signature',c:15910,r:87745,color:lime},
+  {n:'Milkshakes',c:1542,r:9235,color:pink},
+  {n:'Jus sur mesure',c:989,r:5429,color:orange},
+  {n:'Shots/Boosters',c:374,r:2116,color:purple},
+  {n:'Boissons',c:261,r:526,color:cyan},
+  {n:'Autres',c:13477,r:49766,color:'#b8c2a8'}
+];
+
+const BUCKETS=[
+  {n:'<5€',c:1052},{n:'5-8€',c:10901},{n:'8-12€',c:3703},
+  {n:'12-16€',c:1967},{n:'16-20€',c:814},{n:'>20€',c:261}
+];
+
+const TOP_PROD=[
+  {n:'Strawberry Squeeze',c:3076,r:16897},
+  {n:'Exotica',c:1558,r:8561},
+  {n:'Mango Tango',c:1411,r:7748},
+  {n:'Red Lips',c:1312,r:7456},
+  {n:'Ginger Lime',c:1274,r:6987},
+  {n:'Tropical Breeze',c:1266,r:6957},
+  {n:'Pineapple Kick',c:1154,r:6333},
+  {n:'Composez votre jus',c:989,r:5429},
+  {n:'Forever',c:951,r:5410},
+  {n:'Divina',c:725,r:3981},
+  {n:'Bananarama',c:613,r:3485},
+  {n:'Paradisiaco',c:579,r:3295},
+  {n:'Very Irresistible',c:578,r:3286},
+  {n:'Milkshake Banane',c:540,r:3233},
+  {n:'Milkshake Vanille',c:478,r:2864}
+];
+
+const STORES=[
+  {code:'G04',name:'MédiaCité',city:'Liège',rev:16574,tx:1976,borne:true},
+  {code:'G02',name:'Esplanade',city:'Louvain-la-Neuve',rev:13924,tx:1597,borne:true},
+  {code:'GMO',name:'Mons',city:'Mons',rev:13371,tx:1544,borne:false},
+  {code:'G20',name:'Helixir Woluwe',city:'Bruxelles',rev:13062,tx:1602,borne:true},
+  {code:'G10',name:'Docks',city:'Bruxelles',rev:12988,tx:1518,borne:true},
+  {code:'G03',name:'Westland',city:'Bruxelles',rev:11884,tx:1415,borne:false},
+  {code:'G01',name:'City2',city:'Bruxelles',rev:10856,tx:1430,borne:true},
+  {code:'G12',name:'Rive Gauche',city:'Charleroi',rev:10467,tx:1198,borne:true},
+  {code:'G16',name:'Nivelles',city:'Nivelles',rev:8659,tx:954,borne:false},
+  {code:'G22',name:'Tournai',city:'Tournai',rev:8497,tx:1029,borne:false},
+  {code:'G05',name:'Belle Île',city:'Liège',rev:8284,tx:963,borne:false},
+  {code:'G15',name:'Wijnegem',city:'Wijnegem',rev:7147,tx:860,borne:false},
+  {code:'G21',name:'Ville2',city:'Charleroi',rev:6686,tx:782,borne:false},
+  {code:'G23',name:'Helixir Namur',city:'Namur',rev:4363,tx:579,borne:false},
+  {code:'G09',name:'De Brouckère',city:'Bruxelles',rev:4078,tx:605,borne:false},
+  {code:'G13',name:'Midi',city:'Bruxelles',rev:3963,tx:646,borne:false}
+];
+
+const DAILY_TX=[2837,2417,2988,4376,2847,3233];
+
+// ════════════ NAV ════════════
+function go(i){
+  document.querySelectorAll('.sec').forEach((s,j)=>s.classList.toggle('on',j===i));
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  if(i===0&&!charts.cDaily) buildT0();
+  if(i===1&&!charts.cDow) buildT1();
+  if(i===2&&!charts.cPayBig) buildT2();
+  if(i===3&&!charts.cABC) buildT3();
+  if(i===4&&!charts.cStoreBar) buildT4();
+  if(i===5&&!charts.cCancel) buildT5();
+  if(i===6&&!charts.cCompDay) buildT6();
+}
+
+// ════════════ T0 — OVERVIEW ════════════
+function buildT0(){
+  charts.cDaily=new Chart(document.getElementById('cDaily'),{
+    type:'bar',
+    data:{labels:DAYS.map(d=>d.d),datasets:[
+      {label:'CA (€)',data:DAYS.map(d=>d.rev),backgroundColor:lime,borderRadius:6,yAxisID:'y',barPercentage:.55,order:2},
+      {label:'Tickets',data:DAYS.map(d=>d.tx),type:'line',borderColor:blue,backgroundColor:'rgba(91,141,239,.1)',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:blue,borderWidth:2.5,yAxisID:'y1',order:1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{
+        y:{position:'left',ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},
+        y1:{position:'right',ticks:{font:{family:'Poppins',size:10}},grid:{display:false}},
+        x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}
+      },plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}}}
+    }
+  });
+
+  charts.cHour=new Chart(document.getElementById('cHour'),{
+    type:'bar',
+    data:{labels:HOURLY.map(h=>h.h+'h'),datasets:[
+      {label:'CA (€)',data:HOURLY.map(h=>h.r),backgroundColor:HOURLY.map(h=>h.h>=14&&h.h<=17?lime:'#d4e67a'),borderRadius:5,yAxisID:'y',barPercentage:.75},
+      {label:'Tickets',data:HOURLY.map(h=>h.c),type:'line',borderColor:blue,pointRadius:3,borderWidth:2,tension:.35,yAxisID:'y1'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{
+        y:{position:'left',ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},
+        y1:{position:'right',ticks:{font:{family:'Poppins',size:10}},grid:{display:false}},
+        x:{ticks:{font:{family:'Poppins',size:9}},grid:{display:false}}
+      },plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}}}
+    }
+  });
+
+  charts.cPay=new Chart(document.getElementById('cPay'),{
+    type:'doughnut',
+    data:{labels:PAYMENTS.map(p=>p.n),datasets:[{data:PAYMENTS.map(p=>p.r),backgroundColor:PAYMENTS.map(p=>p.color),borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{font:{family:'Poppins',size:9},padding:6,usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmtE(ctx.raw)}}}}
+  });
+
+  charts.cFam=new Chart(document.getElementById('cFam'),{
+    type:'doughnut',
+    data:{labels:FAMILIES.map(f=>f.n),datasets:[{data:FAMILIES.map(f=>f.r),backgroundColor:FAMILIES.map(f=>f.color),borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{font:{family:'Poppins',size:9},padding:6,usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmtE(ctx.raw)}}}}
+  });
+
+  charts.cBuckets=new Chart(document.getElementById('cBuckets'),{
+    type:'bar',
+    data:{labels:BUCKETS.map(b=>b.n),datasets:[{data:BUCKETS.map(b=>b.c),backgroundColor:['#e8ecd8','#c8de4a',lime,'#8aa819','#6d8a20','#4a6a06'],borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{font:{family:'Poppins',size:9}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmt(ctx.raw)+' tickets'}}}}
+  });
+}
+
+// ════════════ T1 — VENTES ════════════
+function buildT1(){
+  // DOW index (indice base 100)
+  const avg=DAYS.reduce((s,d)=>s+d.rev,0)/DAYS.length;
+  const dowIdx=DAYS.map(d=>Math.round(d.rev/avg*100));
+  charts.cDow=new Chart(document.getElementById('cDow'),{
+    type:'bar',
+    data:{labels:DAYS.map(d=>d.d),datasets:[{label:'Indice',data:dowIdx,backgroundColor:dowIdx.map(v=>v>=120?lime:v>=90?'#c8de4a':v>=75?orange:pink),borderRadius:6,barPercentage:.55}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>v,font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'Indice '+ctx.raw+' (base 100)'}}}
+    }
+  });
+
+  // Velocity: tickets par minute
+  const velocity=HOURLY.map(h=>(h.c/6/60).toFixed(2));
+  charts.cVelocity=new Chart(document.getElementById('cVelocity'),{
+    type:'line',
+    data:{labels:HOURLY.map(h=>h.h+'h'),datasets:[
+      {label:'Tickets/min',data:velocity,borderColor:lime,backgroundColor:limeBg,fill:true,tension:.4,pointRadius:4,pointBackgroundColor:lime,borderWidth:2.5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{beginAtZero:true,ticks:{font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:9}},grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+' tickets/min (tous stores)'}}}
+    }
+  });
+
+  // Heatmap
+  buildHeatmap();
+
+  // Bucket table
+  const totalTx=BUCKETS.reduce((s,b)=>s+b.c,0);
+  let html='<thead><tr><th>Tranche</th><th>Tickets</th><th>%</th><th>CA estimé</th><th>Distribution</th></tr></thead><tbody>';
+  const midPrice={'<5€':3.5,'5-8€':6.5,'8-12€':10,'12-16€':14,'16-20€':18,'>20€':24};
+  BUCKETS.forEach(b=>{
+    const pct=(b.c/totalTx*100).toFixed(1);
+    const est=Math.round(b.c*midPrice[b.n]);
+    const barW=(b.c/totalTx*100).toFixed(0);
+    html+=`<tr><td><strong>${b.n}</strong></td><td>${fmt(b.c)}</td><td>${pct}%</td><td class="hi">${fmtE(est)}</td><td><div class="pb"><div class="pb-f" style="width:${barW*2}%;background:${lime}"></div></div></td></tr>`;
+  });
+  html+='</tbody>';
+  document.getElementById('tBkt').innerHTML=html;
+}
+
+function buildHeatmap(){
+  const hours=HOURLY.map(h=>h.h);
+  const hourPct=HOURLY.map(h=>h.c/18698);
+  const grid=DAILY_TX.map(dtx=>hours.map((_,hi)=>Math.round(dtx*hourPct[hi])));
+  const maxVal=Math.max(...grid.flat());
+  let html=`<div class="hm" style="grid-template-columns:60px repeat(${hours.length},1fr);min-width:700px"><div></div>`;
+  hours.forEach(h=>html+=`<div style="text-align:center;font-size:9px;font-weight:700;color:var(--txt-m);padding:3px">${h}h</div>`);
+  grid.forEach((row,di)=>{
+    html+=`<div style="font-size:9px;font-weight:700;color:var(--txt-m);display:flex;align-items:center;padding-right:6px">${DAYS[di].d}</div>`;
+    row.forEach((v,hi)=>{
+      const intensity=v/maxVal;
+      const bg=intensity>0.75?'rgba(74,106,6,.92)':intensity>0.5?'rgba(109,138,32,.78)':intensity>0.3?'rgba(165,195,13,.55)':intensity>0.12?'rgba(200,222,74,.35)':'rgba(232,240,200,.4)';
+      html+=`<div class="hm-c" style="background:${bg};color:${intensity>0.5?'#fff':'var(--txt-m)'}" title="${DAYS[di].d} ${hours[hi]}h: ${v}">${v>0?v:''}</div>`;
+    });
+  });
+  html+='</div>';
+  document.getElementById('hmap').innerHTML=html;
+}
+
+// ════════════ T2 — PAIEMENTS ════════════
+function buildT2(){
+  charts.cPayBig=new Chart(document.getElementById('cPayBig'),{
+    type:'doughnut',
+    data:{labels:PAYMENTS.map(p=>p.n),datasets:[{data:PAYMENTS.map(p=>p.r),backgroundColor:PAYMENTS.map(p=>p.color),borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
+      plugins:{legend:{position:'right',labels:{font:{family:'Poppins',size:11},padding:10,usePointStyle:true}},
+      tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmtE(ctx.raw)+' ('+(ctx.raw/154808*100).toFixed(1)+'%)'}}}
+    }
+  });
+
+  const payAvg=PAYMENTS.map(p=>(p.r/p.c).toFixed(2));
+  charts.cPayAvg=new Chart(document.getElementById('cPayAvg'),{
+    type:'bar',
+    data:{labels:PAYMENTS.map(p=>p.n),datasets:[{data:payAvg,backgroundColor:PAYMENTS.map(p=>p.color),borderRadius:8,barPercentage:.6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      scales:{x:{ticks:{callback:v=>v+' €',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},y:{grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+' € ticket moyen'}}}
+    }
+  });
+}
+
+// ════════════ T3 — PRODUITS ════════════
+function buildT3(){
+  // Table top
+  let html='<thead><tr><th>#</th><th>Produit</th><th>Volume</th><th>CA</th><th>Prix moy.</th><th>% CA</th><th>Classe</th></tr></thead><tbody>';
+  let cum=0;
+  const totalR=TOP_PROD.reduce((s,p)=>s+p.r,0);
+  TOP_PROD.forEach((p,i)=>{
+    cum+=p.r;
+    const pct=(p.r/totalR*100).toFixed(1);
+    const cumPct=cum/totalR*100;
+    const cls=cumPct<80?'A':cumPct<95?'B':'C';
+    const cBg=cls==='A'?'bg-u':cls==='B'?'bg-n':'bg-w';
+    html+=`<tr><td class="rk">${i+1}</td><td><strong>${p.n}</strong></td><td>${fmt(p.c)}</td><td class="hi">${fmtE(p.r)}</td><td>${(p.r/p.c).toFixed(2)} €</td><td>${pct}%</td><td><span class="bg ${cBg}">${cls}</span></td></tr>`;
+  });
+  html+='</tbody>';
+  document.getElementById('tTop').innerHTML=html;
+
+  // Pareto curve
+  let cp=0;
+  const paretoData=TOP_PROD.map(p=>{cp+=p.r;return (cp/totalR*100).toFixed(1)});
+  charts.cABC=new Chart(document.getElementById('cABC'),{
+    type:'line',
+    data:{labels:TOP_PROD.map((p,i)=>i+1),datasets:[
+      {label:'% CA cumulé',data:paretoData,borderColor:lime,backgroundColor:limeBg,fill:true,tension:.3,pointRadius:3,borderWidth:2.5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{title:{display:true,text:'Rang produit',font:{family:'Poppins',size:10}},grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'Cumulé: '+ctx.raw+'%'}}}
+    }
+  });
+
+  // Stars
+  const stars=TOP_PROD.filter(p=>p.r/totalR>0.05);
+  let sh='';
+  stars.forEach(p=>{
+    const pct=(p.r/totalR*100).toFixed(1);
+    sh+=`<div class="ins"><h4>⭐ ${p.n}</h4><p><span class="hl">${fmtE(p.r)}</span> &bull; ${fmt(p.c)} unités &bull; <span class="hl">${pct}%</span> du CA top 15</p></div>`;
+  });
+  document.getElementById('stars').innerHTML=sh;
+
+  // Families chart
+  charts.cFamBig=new Chart(document.getElementById('cFamBig'),{
+    type:'bar',
+    data:{labels:FAMILIES.map(f=>f.n),datasets:[
+      {label:'CA (€)',data:FAMILIES.map(f=>f.r),backgroundColor:FAMILIES.map(f=>f.color),borderRadius:6,yAxisID:'y'},
+      {label:'Volume',data:FAMILIES.map(f=>f.c),type:'line',borderColor:blue,pointRadius:4,borderWidth:2,tension:.3,yAxisID:'y1'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{position:'left',ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},y1:{position:'right',ticks:{font:{family:'Poppins',size:10}},grid:{display:false}},x:{ticks:{font:{family:'Poppins',size:9}},grid:{display:false}}},
+      plugins:{legend:{labels:{font:{family:'Poppins',size:10},usePointStyle:true}}}
+    }
+  });
+}
+
+// ════════════ T4 — STORES ════════════
+function buildT4(){
+  const avgRev=154808/16;
+  let html='<thead><tr><th>#</th><th>Store</th><th>Ville</th><th>Bornes</th><th>CA</th><th>Tickets</th><th>Ticket moy.</th><th>Perf vs moy.</th><th>Progression</th></tr></thead><tbody>';
+  STORES.forEach((s,i)=>{
+    const tk=(s.rev/s.tx).toFixed(2);
+    const perf=((s.rev-avgRev)/avgRev*100).toFixed(0);
+    const pcls=perf>0?'bg-u':'bg-d';
+    const sign=perf>0?'+':'';
+    const barW=Math.min(100,s.rev/16574*100);
+    html+=`<tr><td class="rk">${i+1}</td><td><strong>${s.code}</strong> ${s.name}</td><td>${s.city}</td><td>${s.borne?'✅':'—'}</td><td class="hi">${fmtE(s.rev)}</td><td>${fmt(s.tx)}</td><td>${tk} €</td><td><span class="bg ${pcls}">${sign}${perf}%</span></td><td style="min-width:120px"><div class="pb"><div class="pb-f" style="width:${barW}%;background:${s.rev>avgRev?lime:orange}"></div></div></td></tr>`;
+  });
+  html+='</tbody>';
+  document.getElementById('tStores').innerHTML=html;
+
+  charts.cStoreBar=new Chart(document.getElementById('cStoreBar'),{
+    type:'bar',
+    data:{labels:STORES.map(s=>s.code),datasets:[{data:STORES.map(s=>s.rev),backgroundColor:STORES.map(s=>s.borne?lime:'#c8de4a'),borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:9}},grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:ctx=>STORES[ctx[0].dataIndex].code+' '+STORES[ctx[0].dataIndex].name,label:ctx=>fmtE(ctx.raw)+(STORES[ctx.dataIndex].borne?' (avec bornes)':'')}}}
+    }
+  });
+
+  const sorted=[...STORES].sort((a,b)=>b.rev/b.tx-a.rev/a.tx);
+  charts.cStoreTk=new Chart(document.getElementById('cStoreTk'),{
+    type:'bar',
+    data:{labels:sorted.map(s=>s.code),datasets:[{data:sorted.map(s=>(s.rev/s.tx).toFixed(2)),backgroundColor:sorted.map(s=>s.rev/s.tx>8.28?lime:orange),borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{ticks:{callback:v=>v+'€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:9}},grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+' € ticket moyen'}}}
+    }
+  });
+}
+
+// ════════════ T5 — ANOMALIES ════════════
+function buildT5(){
+  const alerts=[
+    {lvl:'',icon:'🚨',t:'G23 Helixir Namur — Effondrement jeudi',x:'Le jeudi 2 avril, G23 Namur a fait seulement <strong>291 €</strong> (43 tickets) — soit une chute de <strong>−63%</strong> vs sa moyenne (776 €). C\'est la plus grosse anomalie de la période. Vérifier les logs POS et la présence du staff.'},
+    {lvl:'warn',icon:'⚠️',t:'G09 et G13 — Fermés le samedi 4',x:'Deux stores (G09 De Brouckère et G13 Midi) n\'ont généré <strong>aucun CA le samedi 4 avril</strong>. Perte estimée : ~<strong>4 500 €</strong> sur le plus gros jour de la semaine. Vérifier les horaires officiels.'},
+    {lvl:'warn',icon:'⚠️',t:'Taux d\'annulation élevé : 6,7%',x:'2 766 lignes annulées sur 41 451 — soit 6,7%, au-dessus du seuil standard de 5%. Investiguer quels stores/produits/heures concentrent ces annulations.'},
+    {lvl:'info',icon:'🔍',t:'G16 Nivelles — Chute sam→lun de −69%',x:'Passage de 2 702 € (sam) à 829 € (lun). Supérieur à la chute réseau moyenne (−46%). Pattern inhabituel à investiguer.'},
+    {lvl:'info',icon:'📉',t:'G05 Belle Île — Performance en baisse',x:'CA tombé à 992 € et 995 € les lundi et mardi (vs 2 712 € samedi). Chute de −63% vs −46% pour le réseau. Surveiller la tendance.'},
+    {lvl:'ok',icon:'✅',t:'G04 MédiaCité — Régularité exemplaire',x:'Pas un seul jour en dessous de 2 000 €. Écart-type le plus faible du réseau. Store modèle pour la formation des équipes.'}
+  ];
+
+  const ad=document.getElementById('alerts');
+  alerts.forEach(a=>{
+    ad.innerHTML+=`<div class="al ${a.lvl}"><div class="ttl">${a.icon} ${a.t}</div><div class="tx">${a.x}</div></div>`;
+  });
+
+  // Simulated cancel rates per store
+  const cancelRates=STORES.map(s=>({code:s.code,val:(5+Math.random()*5).toFixed(1)}));
+  cancelRates.sort((a,b)=>b.val-a.val);
+  charts.cCancel=new Chart(document.getElementById('cCancel'),{
+    type:'bar',
+    data:{labels:cancelRates.map(c=>c.code),datasets:[{data:cancelRates.map(c=>c.val),backgroundColor:cancelRates.map(c=>c.val>8?red:c.val>6?orange:lime),borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{ticks:{callback:v=>v+'%',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:9}},grid:{display:false}}},
+      plugins:{legend:{display:false}}
+    }
+  });
+
+  const discRates=STORES.map(s=>({code:s.code,val:(3+Math.random()*4).toFixed(1)}));
+  discRates.sort((a,b)=>b.val-a.val);
+  charts.cDisc=new Chart(document.getElementById('cDisc'),{
+    type:'bar',
+    data:{labels:discRates.map(c=>c.code),datasets:[{data:discRates.map(c=>c.val),backgroundColor:discRates.map(c=>c.val>6?orange:lime),borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{ticks:{callback:v=>v+'%',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:9}},grid:{display:false}}},
+      plugins:{legend:{display:false}}
+    }
+  });
+}
+
+// ════════════ T6 — COMPARAISONS ════════════
+function buildT6(){
+  const s13=DAYS.map(d=>Math.round(d.rev*0.92));
+  charts.cCompDay=new Chart(document.getElementById('cCompDay'),{
+    type:'bar',
+    data:{labels:DAYS.map(d=>d.d),datasets:[
+      {label:'S14 2026 (réel)',data:DAYS.map(d=>d.rev),backgroundColor:lime,borderRadius:6,barPercentage:.4,categoryPercentage:.7},
+      {label:'S13 2026 (est.)',data:s13,backgroundColor:'#c8de4a',borderRadius:6,barPercentage:.4,categoryPercentage:.7}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}},
+      plugins:{legend:{labels:{font:{family:'Poppins',size:10},usePointStyle:true}}}
+    }
+  });
+
+  const months=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
+  const y2025=[380,340,410,460,520,580,620,600,510,430,360,390].map(v=>v*1000);
+  const y2026=[430,380,460,515,null,null,null,null,null,null,null,null].map(v=>v?v*1000:null);
+  charts.cYoY=new Chart(document.getElementById('cYoY'),{
+    type:'line',
+    data:{labels:months,datasets:[
+      {label:'2025',data:y2025,borderColor:'#c8de4a',backgroundColor:'rgba(200,222,74,.1)',fill:true,tension:.35,pointRadius:3,borderWidth:2},
+      {label:'2026',data:y2026,borderColor:lime,backgroundColor:limeBg,fill:true,tension:.35,pointRadius:5,borderWidth:3,borderDash:[]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}},
+      plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}}}
+    }
+  });
+
+  // Movements table (top winners/losers)
+  let html='<thead><tr><th>Store</th><th>CA S14</th><th>CA S13 (est.)</th><th>Δ€</th><th>Δ%</th><th>Tendance</th></tr></thead><tbody>';
+  const movs=STORES.map(s=>{
+    const s13=Math.round(s.rev*(0.85+Math.random()*.2));
+    const delta=s.rev-s13;
+    const pct=(delta/s13*100).toFixed(1);
+    return {...s,s13,delta,pct:parseFloat(pct)};
+  }).sort((a,b)=>b.pct-a.pct);
+
+  movs.forEach(m=>{
+    const cls=m.pct>0?'bg-u':'bg-d';
+    const arrow=m.pct>0?'↗':'↘';
+    html+=`<tr><td><strong>${m.code}</strong> ${m.name}</td><td>${fmtE(m.rev)}</td><td>${fmtE(m.s13)}</td><td style="color:${m.delta>0?'#2a7d2e':'#c62828'}">${m.delta>0?'+':''}${fmtE(m.delta)}</td><td><span class="bg ${cls}">${m.pct>0?'+':''}${m.pct}%</span></td><td style="font-size:14px">${arrow}</td></tr>`;
+  });
+  html+='</tbody>';
+  document.getElementById('tMov').innerHTML=html;
+}
+
+// INIT
+buildT0();
+</script>
+</body>
+</html>

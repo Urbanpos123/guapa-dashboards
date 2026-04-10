@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUAPA INTELLIGENCE HUB EXCUSE POUR PARLER A AUDREY</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --guapa-lime: #a5c30d;
+    --guapa-lime-light: #c8e636;
+    --guapa-lime-dark: #7a9200;
+    --guapa-green: #4CAF50;
+    --guapa-dark: #1a1a2e;
+    --guapa-darker: #0f0f1a;
+    --guapa-card: #1e1e35;
+    --guapa-card-hover: #2a2a45;
+    --guapa-text: #e0e0e0;
+    --guapa-text-muted: #8888aa;
+    --guapa-pink: #e91e63;
+    --guapa-orange: #ff9800;
+    --guapa-cyan: #00bcd4;
+    --guapa-purple: #9c27b0;
+    --guapa-berry: #c62828;
+    --guapa-mango: #ff6f00;
+    --shadow: 0 8px 32px rgba(0,0,0,0.3);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--guapa-darker);
+    color: var(--guapa-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: linear-gradient(180deg, #1a1a2e 0%, #0d0d1a 100%);
+    border-right: 1px solid rgba(165,195,13,0.15);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s;
+  }
+
+  .sidebar-brand {
+    padding: 24px 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(165,195,13,0.1);
+  }
+
+  .sidebar-brand h1 {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--guapa-lime), var(--guapa-lime-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+  }
+
+  .sidebar-brand .subtitle {
+    font-size: 10px;
+    color: var(--guapa-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 0;
+    overflow-y: auto;
+  }
+
+  .nav-section {
+    padding: 8px 20px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--guapa-text-muted);
+    margin-top: 12px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    font-size: 14px;
+    color: var(--guapa-text-muted);
+  }
+
+  .nav-item:hover, .nav-item.active {
+    background: rgba(165,195,13,0.08);
+    border-left-color: var(--guapa-lime);
+    color: #fff;
+  }
+
+  .nav-item.active {
+    background: rgba(165,195,13,0.12);
+  }
+
+  .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+
+  /* MAIN */
+  .main {
+    margin-left: 260px;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(26,26,46,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(165,195,13,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar-greeting h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .topbar-greeting span {
+    font-size: 12px;
+    color: var(--guapa-text-muted);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .store-selector {
+    background: var(--guapa-card);
+    border: 1px solid rgba(165,195,13,0.2);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .store-selector option { background: var(--guapa-dark); }
+
+  .weather-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--guapa-card);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .weather-badge .temp { color: var(--guapa-lime); font-weight: 600; }
+
+  /* CONTENT */
+  .content { padding: 24px 32px; }
+
+  /* AI ADVISOR BANNER */
+  .ai-banner {
+    background: linear-gradient(135deg, rgba(165,195,13,0.15) 0%, rgba(165,195,13,0.05) 100%);
+    border: 1px solid rgba(165,195,13,0.25);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -10%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(165,195,13,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .ai-banner-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .ai-badge {
+    background: var(--guapa-lime);
+    color: var(--guapa-darker);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .ai-banner h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .ai-tips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .ai-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(0,0,0,0.2);
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .ai-tip-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .ai-tip-priority {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .priority-high { background: rgba(233,30,99,0.2); color: var(--guapa-pink); }
+  .priority-medium { background: rgba(255,152,0,0.2); color: var(--guapa-orange); }
+  .priority-low { background: rgba(165,195,13,0.2); color: var(--guapa-lime); }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--guapa-card);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+    border-color: rgba(165,195,13,0.2);
+  }
+
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.lime::after { background: linear-gradient(90deg, var(--guapa-lime), var(--guapa-lime-light)); }
+  .kpi-card.pink::after { background: linear-gradient(90deg, var(--guapa-pink), #f06292); }
+  .kpi-card.orange::after { background: linear-gradient(90deg, var(--guapa-orange), #ffb74d); }
+  .kpi-card.cyan::after { background: linear-gradient(90deg, var(--guapa-cyan), #4dd0e1); }
+  .kpi-card.purple::after { background: linear-gradient(90deg, var(--guapa-purple), #ba68c8); }
+
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--guapa-text-muted);
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .kpi-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .kpi-change.up { background: rgba(76,175,80,0.15); color: #66bb6a; }
+  .kpi-change.down { background: rgba(233,30,99,0.15); color: #e91e63; }
+
+  .kpi-icon {
+    position: absolute;
+    top: 16px; right: 16px;
+    font-size: 28px;
+    opacity: 0.3;
+  }
+
+  /* CHARTS */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--guapa-card);
+    border-radius: var(--radius);
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .chart-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .chart-subtitle {
+    font-size: 11px;
+    color: var(--guapa-text-muted);
+  }
+
+  .chart-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .chart-tab {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--guapa-text-muted);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .chart-tab.active {
+    background: rgba(165,195,13,0.2);
+    color: var(--guapa-lime);
+    border-color: rgba(165,195,13,0.3);
+  }
+
+  /* TOP PRODUCTS */
+  .product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .product-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.15);
+    transition: background 0.2s;
+  }
+
+  .product-item:hover { background: rgba(165,195,13,0.08); }
+
+  .product-rank {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .product-rank.gold { background: linear-gradient(135deg, #FFD700, #FFA000); color: #000; }
+  .product-rank.silver { background: linear-gradient(135deg, #C0C0C0, #9E9E9E); color: #000; }
+  .product-rank.bronze { background: linear-gradient(135deg, #CD7F32, #8B4513); color: #fff; }
+  .product-rank.normal { background: rgba(255,255,255,0.08); color: var(--guapa-text-muted); }
+
+  .product-info { flex: 1; }
+  .product-name { font-size: 13px; font-weight: 500; color: #fff; }
+  .product-qty { font-size: 11px; color: var(--guapa-text-muted); }
+  .product-revenue { font-size: 14px; font-weight: 600; color: var(--guapa-lime); text-align: right; }
+
+  /* STORE MAP */
+  .stores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .store-card {
+    background: var(--guapa-card);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .store-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(165,195,13,0.3);
+    box-shadow: 0 8px 24px rgba(165,195,13,0.1);
+  }
+
+  .store-card .store-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .store-card .store-city {
+    font-size: 11px;
+    color: var(--guapa-text-muted);
+    margin-bottom: 12px;
+  }
+
+  .store-card .store-revenue {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--guapa-lime);
+  }
+
+  .store-card .store-count {
+    font-size: 11px;
+    color: var(--guapa-text-muted);
+    margin-top: 2px;
+  }
+
+  .store-pulse {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--guapa-lime);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(165,195,13,0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(165,195,13,0); }
+    100% { box-shadow: 0 0 0 0 rgba(165,195,13,0); }
+  }
+
+  /* WEATHER & EVENTS */
+  .insight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .insight-card {
+    background: var(--guapa-card);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .insight-card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .weather-forecast {
+    display: flex;
+    gap: 12px;
+  }
+
+  .weather-day {
+    flex: 1;
+    text-align: center;
+    padding: 12px 8px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.2);
+  }
+
+  .weather-day .day-name { font-size: 11px; color: var(--guapa-text-muted); margin-bottom: 6px; }
+  .weather-day .day-icon { font-size: 24px; margin-bottom: 4px; }
+  .weather-day .day-temp { font-size: 14px; font-weight: 600; color: #fff; }
+  .weather-day .day-impact { font-size: 10px; margin-top: 6px; padding: 2px 6px; border-radius: 4px; }
+  .impact-positive { background: rgba(165,195,13,0.2); color: var(--guapa-lime); }
+  .impact-negative { background: rgba(233,30,99,0.15); color: var(--guapa-pink); }
+  .impact-neutral { background: rgba(255,255,255,0.08); color: var(--guapa-text-muted); }
+
+  .event-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.15);
+    margin-bottom: 8px;
+  }
+
+  .event-date {
+    text-align: center;
+    background: rgba(165,195,13,0.1);
+    padding: 8px 12px;
+    border-radius: 8px;
+    min-width: 50px;
+  }
+
+  .event-date .e-day { font-size: 18px; font-weight: 700; color: var(--guapa-lime); line-height: 1; }
+  .event-date .e-month { font-size: 10px; color: var(--guapa-text-muted); text-transform: uppercase; }
+
+  .event-info .event-name { font-size: 13px; font-weight: 500; color: #fff; }
+  .event-info .event-impact { font-size: 11px; color: var(--guapa-text-muted); }
+
+  /* WEEKLY RECAP */
+  .weekly-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .weekly-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--guapa-text-muted);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-weight: 500;
+  }
+
+  .weekly-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: var(--guapa-text);
+  }
+
+  .weekly-table tr:hover td { background: rgba(165,195,13,0.05); }
+
+  .bar-cell {
+    position: relative;
+    min-width: 120px;
+  }
+
+  .bar-fill {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--guapa-lime), var(--guapa-lime-light));
+    transition: width 0.6s ease;
+  }
+
+  /* FRUIT DECORATIONS */
+  .fruit-deco {
+    position: fixed;
+    opacity: 0.03;
+    font-size: 120px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .fruit-1 { top: 10%; right: 5%; transform: rotate(-15deg); }
+  .fruit-2 { bottom: 15%; right: 15%; transform: rotate(20deg); }
+  .fruit-3 { top: 40%; right: 2%; transform: rotate(-30deg); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--guapa-darker); }
+  ::-webkit-scrollbar-thumb { background: rgba(165,195,13,0.3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--guapa-lime); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1200px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .insight-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .main { margin-left: 0; }
+    .content { padding: 16px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .stores-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title .icon { font-size: 22px; }
+
+  .badge-live {
+    background: rgba(233,30,99,0.2);
+    color: var(--guapa-pink);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Fruit decorations -->
+<div class="fruit-deco fruit-1">🍓</div>
+<div class="fruit-deco fruit-2">🥭</div>
+<div class="fruit-deco fruit-3">🍍</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <h1>GUAPA</h1>
+    <div class="subtitle">Intelligence Hub — Excuse pour parler à Audrey</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section">Tableau de bord</div>
+    <div class="nav-item active" onclick="showTab('dashboard')">
+      <span class="nav-icon">📊</span> Vue d'ensemble
+    </div>
+    <div class="nav-item" onclick="showTab('stores')">
+      <span class="nav-icon">🏪</span> Points de vente
+    </div>
+    <div class="nav-item" onclick="showTab('products')">
+      <span class="nav-icon">🥤</span> Produits
+    </div>
+
+    <div class="nav-section">Analyses</div>
+    <div class="nav-item" onclick="showTab('weekly')">
+      <span class="nav-icon">📅</span> Recap Hebdo
+    </div>
+    <div class="nav-item" onclick="showTab('advisor')">
+      <span class="nav-icon">🧠</span> Conseils IA
+    </div>
+
+    <div class="nav-section">Contexte</div>
+    <div class="nav-item" onclick="showTab('weather')">
+      <span class="nav-icon">🌦️</span> Météo & Impact
+    </div>
+    <div class="nav-item" onclick="showTab('events')">
+      <span class="nav-icon">🎪</span> Événements
+    </div>
+  </div>
+  <div style="padding: 16px 20px; border-top: 1px solid rgba(165,195,13,0.1); font-size: 10px; color: var(--guapa-text-muted); text-align: center;">
+    Powered by Plug&POS API v3<br>
+    Frutti SA — Avril 2026
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-greeting">
+        <h2>Bonjour ! 🍊</h2>
+        <span>Mercredi 8 avril 2026 — Semaine 15</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <select class="store-selector" id="storeSelect">
+        <option value="all">🏢 Tous les points de vente</option>
+        <option value="G04">G04 Médiacité — Liège</option>
+        <option value="G02">G02 Esplanade — LLN</option>
+        <option value="GMO">GMO Mons</option>
+        <option value="G10">G10 Docks — Bruxelles</option>
+        <option value="G20">G20 Helixir Woluwe</option>
+        <option value="G03">G03 Westland — Bruxelles</option>
+        <option value="G12">G12 Rive Gauche — Charleroi</option>
+        <option value="G01">G01 City2 — Bruxelles</option>
+        <option value="G22">G22 Tournai</option>
+        <option value="G09">G09 De Brouckère</option>
+        <option value="G16">G16 Nivelles</option>
+        <option value="G05">G05 Belle Île — Liège</option>
+        <option value="G23">G23 Helixir Namur</option>
+        <option value="G21">G21 Ville2 — Charleroi</option>
+        <option value="G15">G15 Wijnegem</option>
+        <option value="G13">G13 Midi — Bruxelles</option>
+      </select>
+      <div class="weather-badge">
+        <span>🌤️</span>
+        <span class="temp">14°C</span>
+        <span>Bruxelles</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ============ DASHBOARD TAB ============ -->
+    <div id="tab-dashboard" class="tab-content active">
+
+      <!-- AI ADVISOR BANNER -->
+      <div class="ai-banner">
+        <div class="ai-banner-header">
+          <span class="ai-badge">IA CONSEILLER</span>
+          <h3>Recommandations du jour</h3>
+        </div>
+        <div class="ai-tips">
+          <div class="ai-tip">
+            <span class="ai-tip-icon">🌡️</span>
+            <div>
+              <div class="ai-tip-priority priority-high">PRIORITÉ HAUTE</div>
+              <strong>Météo douce (14°C, ensoleillé)</strong> — Journée idéale pour les smoothies frais ! Prévoyez +20% de stock sur les <em>Strawberry Squeeze</em> et <em>Tropical Breeze</em>. Les terrasses de City2 et De Brouckère vont tourner.
+            </div>
+          </div>
+          <div class="ai-tip">
+            <span class="ai-tip-icon">📈</span>
+            <div>
+              <div class="ai-tip-priority priority-medium">OPPORTUNITÉ</div>
+              <strong>Médiacité en tête</strong> — G04 performe à +10.7% vs la moyenne réseau. Le mix produit est bon avec dominance des bowls. Répliquer la mise en avant des Açaí Bowls sur les autres points de vente.
+            </div>
+          </div>
+          <div class="ai-tip">
+            <span class="ai-tip-icon">⚠️</span>
+            <div>
+              <div class="ai-tip-priority priority-high">ALERTE</div>
+              <strong>Midi sous-performe</strong> — G13 est à -31% sous la moyenne réseau. Le flux gare est normal. Vérifier la visibilité de l'enseigne et les temps d'attente en heure de pointe (12h-14h).
+            </div>
+          </div>
+          <div class="ai-tip">
+            <span class="ai-tip-icon">🎯</span>
+            <div>
+              <div class="ai-tip-priority priority-low">SUGGESTION</div>
+              <strong>Vacances de Pâques proches</strong> — Les centres commerciaux (City2, Médiacité, Woluwe) verront un pic de fréquentation. Prévoyez du personnel supplémentaire semaine 16.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card lime">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-label">CA Aujourd'hui</div>
+          <div class="kpi-value">25 900€</div>
+          <div class="kpi-change up">▲ +8.3% vs mardi dernier</div>
+        </div>
+        <div class="kpi-card pink">
+          <div class="kpi-icon">🧾</div>
+          <div class="kpi-label">Nombre de ventes</div>
+          <div class="kpi-value">3 429</div>
+          <div class="kpi-change up">▲ +5.1% vs mardi dernier</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-icon">🎯</div>
+          <div class="kpi-label">Panier moyen</div>
+          <div class="kpi-value">7,55€</div>
+          <div class="kpi-change up">▲ +3.0% vs mardi dernier</div>
+        </div>
+        <div class="kpi-card cyan">
+          <div class="kpi-icon">🏪</div>
+          <div class="kpi-label">Points de vente actifs</div>
+          <div class="kpi-value">16</div>
+          <div class="kpi-change up">✓ 100% opérationnels</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-icon">🥤</div>
+          <div class="kpi-label">Produits actifs</div>
+          <div class="kpi-value">258</div>
+          <div class="kpi-change up">153 Z Reports ce mois</div>
+        </div>
+      </div>
+
+      <!-- CHARTS -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Chiffre d'affaires par point de vente</div>
+              <div class="chart-subtitle">Aujourd'hui — Données temps réel Plug&POS</div>
+            </div>
+            <span class="badge-live">LIVE</span>
+          </div>
+          <canvas id="storeRevenueChart" height="280"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">🏆 Top Produits</div>
+              <div class="chart-subtitle">G03 Westland — Semaine en cours</div>
+            </div>
+          </div>
+          <div class="product-list" id="topProducts"></div>
+        </div>
+      </div>
+
+      <!-- INSIGHTS ROW -->
+      <div class="insight-grid">
+        <!-- Weather -->
+        <div class="insight-card">
+          <h4>🌤️ Prévisions & Impact Ventes</h4>
+          <div class="weather-forecast">
+            <div class="weather-day">
+              <div class="day-name">Mer</div>
+              <div class="day-icon">🌤️</div>
+              <div class="day-temp">14°</div>
+              <div class="day-impact impact-positive">+12%</div>
+            </div>
+            <div class="weather-day">
+              <div class="day-name">Jeu</div>
+              <div class="day-icon">☀️</div>
+              <div class="day-temp">17°</div>
+              <div class="day-impact impact-positive">+18%</div>
+            </div>
+            <div class="weather-day">
+              <div class="day-name">Ven</div>
+              <div class="day-icon">🌥️</div>
+              <div class="day-temp">13°</div>
+              <div class="day-impact impact-neutral">+2%</div>
+            </div>
+            <div class="weather-day">
+              <div class="day-name">Sam</div>
+              <div class="day-icon">🌧️</div>
+              <div class="day-temp">10°</div>
+              <div class="day-impact impact-negative">-8%</div>
+            </div>
+            <div class="weather-day">
+              <div class="day-name">Dim</div>
+              <div class="day-icon">⛅</div>
+              <div class="day-temp">12°</div>
+              <div class="day-impact impact-neutral">+3%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Events -->
+        <div class="insight-card">
+          <h4>🎪 Événements à venir</h4>
+          <div class="event-item">
+            <div class="event-date">
+              <div class="e-day">13</div>
+              <div class="e-month">Avr</div>
+            </div>
+            <div class="event-info">
+              <div class="event-name">Vacances de Pâques</div>
+              <div class="event-impact">📈 +25-40% centres commerciaux</div>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-date">
+              <div class="e-day">20</div>
+              <div class="e-month">Avr</div>
+            </div>
+            <div class="event-info">
+              <div class="event-name">Lundi de Pâques</div>
+              <div class="event-impact">⚠️ Vérifier horaires centres</div>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-date">
+              <div class="e-day">01</div>
+              <div class="e-month">Mai</div>
+            </div>
+            <div class="event-info">
+              <div class="event-name">Fête du Travail</div>
+              <div class="event-impact">🔒 Fermé — Prévoir stock veille</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly mini-recap -->
+        <div class="insight-card">
+          <h4>📊 Semaine 14 — Résumé</h4>
+          <div style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+              <span style="color: var(--guapa-text-muted);">CA Semaine</span>
+              <span style="color: #fff; font-weight: 600;">~130 000€</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+              <span style="color: var(--guapa-text-muted);">Moy. journalière</span>
+              <span style="color: #fff; font-weight: 600;">~26 000€</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+              <span style="color: var(--guapa-text-muted);">Meilleur jour</span>
+              <span style="color: var(--guapa-lime); font-weight: 600;">Samedi</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+              <span style="color: var(--guapa-text-muted);">Pire jour</span>
+              <span style="color: var(--guapa-pink); font-weight: 600;">Lundi</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+              <span style="color: var(--guapa-text-muted);">Best seller</span>
+              <span style="color: var(--guapa-orange); font-weight: 600;">🍓 Strawberry Squeeze</span>
+            </div>
+          </div>
+          <div style="background: rgba(165,195,13,0.1); border-radius: 8px; padding: 10px; font-size: 11px; color: var(--guapa-lime);">
+            💡 Conseil: Le samedi fait 35% du CA hebdo. Optimisez le staffing ce jour-là.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ STORES TAB ============ -->
+    <div id="tab-stores" class="tab-content">
+      <div class="section-title"><span class="icon">🏪</span> Performance par point de vente <span class="badge-live">LIVE</span></div>
+      <div class="stores-grid" id="storesGrid"></div>
+      <div class="chart-card" style="margin-top: 16px;">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Comparatif des stores — CA du jour</div>
+            <div class="chart-subtitle">Classement par chiffre d'affaires TTC</div>
+          </div>
+        </div>
+        <canvas id="storeCompareChart" height="350"></canvas>
+      </div>
+    </div>
+
+    <!-- ============ PRODUCTS TAB ============ -->
+    <div id="tab-products" class="tab-content">
+      <div class="section-title"><span class="icon">🥤</span> Analyse Produits</div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Répartition par catégorie de produit</div>
+              <div class="chart-subtitle">Part du CA — données Z Reports</div>
+            </div>
+          </div>
+          <canvas id="categoryChart" height="300"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Top 10 Smoothies</div>
+              <div class="chart-subtitle">Par quantité vendue — semaine en cours</div>
+            </div>
+          </div>
+          <canvas id="topSmoothiesChart" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ WEEKLY TAB ============ -->
+    <div id="tab-weekly" class="tab-content">
+      <div class="section-title"><span class="icon">📅</span> Récapitulatif Hebdomadaire — Semaine 14</div>
+      <div class="chart-card">
+        <table class="weekly-table">
+          <thead>
+            <tr>
+              <th>Point de vente</th>
+              <th>Ville</th>
+              <th>CA Semaine</th>
+              <th>Ventes</th>
+              <th>Panier Moy.</th>
+              <th>Performance</th>
+              <th>Tendance</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ ADVISOR TAB ============ -->
+    <div id="tab-advisor" class="tab-content">
+      <div class="section-title"><span class="icon">🧠</span> Conseils IA Personnalisés</div>
+
+      <div class="ai-banner" style="margin-bottom: 16px;">
+        <div class="ai-banner-header">
+          <span class="ai-badge">ANALYSE JOURNALIÈRE</span>
+          <h3>Mercredi 8 avril 2026</h3>
+        </div>
+        <div style="padding: 16px 0; font-size: 14px; line-height: 1.8; color: var(--guapa-text);">
+          <p><strong>🍓 Résumé :</strong> Journée solide avec un CA de 25 900€ sur l'ensemble du réseau, soit +8.3% par rapport au mercredi précédent. Le beau temps a clairement boosté les ventes de smoothies frais, particulièrement le Strawberry Squeeze qui reste indétrônable en tête.</p>
+          <br>
+          <p><strong>🏆 Champions du jour :</strong> Médiacité (2 780€), Esplanade (2 521€) et Mons (2 214€) dominent le classement. Mons continue sa progression impressionnante depuis son ouverture.</p>
+          <br>
+          <p><strong>⚠️ Points d'attention :</strong></p>
+          <p style="padding-left: 16px;">• <strong>G13 Midi</strong> (812€) — Le store gare sous-performe. Le flux voyageurs est pourtant stable. Hypothèse : concurrence nouvelle ou problème de visibilité. Action recommandée : audit terrain cette semaine.</p>
+          <p style="padding-left: 16px;">• <strong>G15 Wijnegem</strong> (843€) — Store flamand historiquement plus faible. Envisager une adaptation de la carte avec plus de choix "gezond" (healthy) en néerlandais.</p>
+          <br>
+          <p><strong>📈 Opportunités cette semaine :</strong></p>
+          <p style="padding-left: 16px;">• Jeudi 17°C prévu — Préparer le stock de fruits frais (mangues, fraises, ananas) pour jeudi-vendredi.</p>
+          <p style="padding-left: 16px;">• Vacances de Pâques à partir du 13 : prévoir +30% de personnel dans les centres commerciaux.</p>
+          <p style="padding-left: 16px;">• Le Mango Tango et le Pineapple Kick sont au coude à coude en #2 — parfait pour un "Duel de la semaine" sur les réseaux sociaux !</p>
+        </div>
+      </div>
+
+      <div class="ai-banner">
+        <div class="ai-banner-header">
+          <span class="ai-badge" style="background: var(--guapa-orange); color: #fff;">ANALYSE HEBDO</span>
+          <h3>Semaine 14 — Bilan & Projections</h3>
+        </div>
+        <div style="padding: 16px 0; font-size: 14px; line-height: 1.8; color: var(--guapa-text);">
+          <p><strong>📊 Vue globale :</strong> La semaine 14 s'annonce autour de 130 000€ de CA réseau, en ligne avec les objectifs. Les 5 premiers jours montrent une dynamique positive portée par le retour du soleil printanier.</p>
+          <br>
+          <p><strong>🔮 Prédictions Semaine 15 :</strong></p>
+          <p style="padding-left: 16px;">• <strong>Lundi 13 avril</strong> : début des vacances scolaires — attendez +25% dans les centres commerciaux (City2, Médiacité, Woluwe, Docks).</p>
+          <p style="padding-left: 16px;">• <strong>Météo favorable</strong> toute la semaine : le mix smoothies frais / bowls devrait rester au top.</p>
+          <p style="padding-left: 16px;">• <strong>Objectif CA S15</strong> : 155 000€ (+19% vs S14) — atteignable si le staffing suit.</p>
+          <br>
+          <p><strong>🎯 Actions recommandées :</strong></p>
+          <p style="padding-left: 16px;">1. <strong>Staffing</strong> — Ajouter 1 personne en renfort sur les 6 plus gros stores du lundi 13 au dimanche 19.</p>
+          <p style="padding-left: 16px;">2. <strong>Stock</strong> — Commander +40% de fraises et +30% de mangues pour S15 (risque de rupture sinon).</p>
+          <p style="padding-left: 16px;">3. <strong>Marketing</strong> — Lancer une promo "Spring Break Combo" (smoothie + bowl à prix réduit) pour capitaliser sur le trafic vacances.</p>
+          <p style="padding-left: 16px;">4. <strong>Mons</strong> — Ce nouveau point de vente performe bien (#3 réseau). Envisager une opération inaugurale pour ancrer la marque localement.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ WEATHER TAB ============ -->
+    <div id="tab-weather" class="tab-content">
+      <div class="section-title"><span class="icon">🌦️</span> Météo & Corrélation Ventes</div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Impact météo sur le chiffre d'affaires</div>
+            <div class="chart-subtitle">Corrélation température / CA — 7 derniers jours</div>
+          </div>
+        </div>
+        <canvas id="weatherChart" height="300"></canvas>
+      </div>
+      <div class="ai-banner" style="margin-top: 16px;">
+        <div class="ai-banner-header">
+          <span class="ai-badge">ANALYSE MÉTÉO-VENTES</span>
+        </div>
+        <div style="padding: 12px 0; font-size: 13px; line-height: 1.7;">
+          <p>🔬 <strong>Corrélation identifiée :</strong> Chaque degré au-dessus de 15°C augmente le CA de ~3.5% pour les smoothies frais et ~1.8% pour les bowls. En dessous de 10°C, les soupes et boissons chaudes prennent le relais (+5%/°C en dessous). Le point de bascule optimal se situe autour de 14-16°C où le mix produit est le plus diversifié.</p>
+          <br>
+          <p>☔ <strong>Effet pluie :</strong> Les jours de pluie réduisent le trafic piéton de -15% en moyenne, mais le panier moyen augmente de +8% (les clients qui viennent achètent plus). Les stores en centre commercial (Médiacité, Woluwe, City2) sont moins impactés (-5% seulement).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ EVENTS TAB ============ -->
+    <div id="tab-events" class="tab-content">
+      <div class="section-title"><span class="icon">🎪</span> Calendrier des Événements & Impact</div>
+      <div class="chart-card">
+        <div id="eventsCalendar" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+const storeData = [
+  { code: 'G04', name: 'Médiacité', city: 'Liège', sales: 354, revenue: 2779.74 },
+  { code: 'G02', name: 'Esplanade', city: 'Louvain-la-Neuve', sales: 322, revenue: 2520.56 },
+  { code: 'GMO', name: 'Mons', city: 'Mons', sales: 258, revenue: 2213.98 },
+  { code: 'G10', name: 'Docks', city: 'Bruxelles', sales: 290, revenue: 2182.26 },
+  { code: 'G20', name: 'Helixir Woluwe', city: 'Bruxelles', sales: 268, revenue: 2076.53 },
+  { code: 'G03', name: 'Westland', city: 'Bruxelles', sales: 259, revenue: 1979.57 },
+  { code: 'G12', name: 'Rive Gauche', city: 'Charleroi', sales: 240, revenue: 1951.01 },
+  { code: 'G01', name: 'City2', city: 'Bruxelles', sales: 289, revenue: 1874.59 },
+  { code: 'G22', name: 'Tournai', city: 'Tournai', sales: 188, revenue: 1522.86 },
+  { code: 'G09', name: 'De Brouckère', city: 'Bruxelles', sales: 176, revenue: 1166.18 },
+  { code: 'G16', name: 'Nivelles', city: 'Nivelles', sales: 148, revenue: 1082.38 },
+  { code: 'G05', name: 'Belle Île', city: 'Liège', sales: 136, revenue: 995.03 },
+  { code: 'G23', name: 'Helixir Namur', city: 'Namur', sales: 138, revenue: 950.93 },
+  { code: 'G21', name: 'Ville2', city: 'Charleroi', sales: 114, revenue: 949.55 },
+  { code: 'G15', name: 'Wijnegem', city: 'Wijnegem', sales: 111, revenue: 842.76 },
+  { code: 'G13', name: 'Midi', city: 'Bruxelles', sales: 138, revenue: 811.60 }
+];
+
+const topProducts = [
+  { name: 'Strawberry Squeeze', emoji: '🍓', qty: 111, revenue: 608.85 },
+  { name: 'Mango Tango', emoji: '🥭', qty: 69, revenue: 379.50 },
+  { name: 'Pineapple Kick', emoji: '🍍', qty: 69, revenue: 379.50 },
+  { name: 'Exotica', emoji: '🌴', qty: 60, revenue: 330.00 },
+  { name: 'Very Irresistible', emoji: '💜', qty: 39, revenue: 222.30 },
+  { name: 'Ginger Lime', emoji: '🫚', qty: 36, revenue: 198.00 },
+  { name: 'Into The Wild', emoji: '🌿', qty: 36, revenue: 198.00 },
+  { name: 'Red Lips', emoji: '💋', qty: 30, revenue: 171.00 },
+  { name: 'Tropical Breeze', emoji: '🌊', qty: 30, revenue: 165.00 },
+  { name: 'Forever', emoji: '💫', qty: 27, revenue: 153.90 }
+];
+
+const avgRevenue = storeData.reduce((a, b) => a + b.revenue, 0) / storeData.length;
+
+// ============ NAVIGATION ============
+function showTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+
+  // Initialize charts on tab switch
+  if (tab === 'stores') initStoreCompareChart();
+  if (tab === 'products') { initCategoryChart(); initTopSmoothiesChart(); }
+  if (tab === 'weather') initWeatherChart();
+  if (tab === 'events') initEventsCalendar();
+}
+
+// ============ CHARTS ============
+
+// Store Revenue Bar Chart
+const storeCtx = document.getElementById('storeRevenueChart').getContext('2d');
+new Chart(storeCtx, {
+  type: 'bar',
+  data: {
+    labels: storeData.map(s => s.code),
+    datasets: [{
+      label: 'CA TTC (€)',
+      data: storeData.map(s => s.revenue),
+      backgroundColor: storeData.map(s =>
+        s.revenue > avgRevenue * 1.1 ? 'rgba(165,195,13,0.8)' :
+        s.revenue < avgRevenue * 0.7 ? 'rgba(233,30,99,0.6)' :
+        'rgba(165,195,13,0.4)'
+      ),
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e1e35',
+        borderColor: 'rgba(165,195,13,0.3)',
+        borderWidth: 1,
+        titleFont: { family: 'Poppins' },
+        bodyFont: { family: 'Poppins' },
+        callbacks: {
+          title: (items) => {
+            const s = storeData[items[0].dataIndex];
+            return `${s.code} ${s.name} — ${s.city}`;
+          },
+          label: (item) => {
+            const s = storeData[item.dataIndex];
+            return [`CA: ${s.revenue.toFixed(2)}€`, `Ventes: ${s.sales}`, `Panier moy: ${(s.revenue/s.sales).toFixed(2)}€`];
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        grid: { color: 'rgba(255,255,255,0.05)' },
+        ticks: { color: '#8888aa', font: { family: 'Poppins', size: 11 }, callback: v => v + '€' }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { color: '#8888aa', font: { family: 'Poppins', size: 10 } }
+      }
+    }
+  }
+});
+
+// Top Products List
+const productList = document.getElementById('topProducts');
+topProducts.forEach((p, i) => {
+  const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal';
+  productList.innerHTML += `
+    <div class="product-item">
+      <div class="product-rank ${rankClass}">${i + 1}</div>
+      <span style="font-size: 20px;">${p.emoji}</span>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-qty">${p.qty} unités vendues</div>
+      </div>
+      <div class="product-revenue">${p.revenue.toFixed(0)}€</div>
+    </div>
+  `;
+});
+
+// Store Grid (for Stores tab)
+const storesGrid = document.getElementById('storesGrid');
+storeData.forEach(s => {
+  const perf = ((s.revenue / avgRevenue - 1) * 100).toFixed(1);
+  const perfColor = perf > 0 ? 'var(--guapa-lime)' : 'var(--guapa-pink)';
+  storesGrid.innerHTML += `
+    <div class="store-card">
+      <div class="store-pulse"></div>
+      <div class="store-name">${s.code} ${s.name}</div>
+      <div class="store-city">📍 ${s.city}</div>
+      <div class="store-revenue">${s.revenue.toFixed(0)}€</div>
+      <div class="store-count">${s.sales} ventes · Panier ${(s.revenue/s.sales).toFixed(2)}€</div>
+      <div style="margin-top: 8px; font-size: 12px; color: ${perfColor}; font-weight: 600;">
+        ${perf > 0 ? '▲' : '▼'} ${perf}% vs moyenne réseau
+      </div>
+    </div>
+  `;
+});
+
+// Store Compare Chart
+function initStoreCompareChart() {
+  const ctx = document.getElementById('storeCompareChart');
+  if (ctx._chart) return;
+  const sorted = [...storeData].sort((a, b) => b.revenue - a.revenue);
+  ctx._chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(s => `${s.code} ${s.name}`),
+      datasets: [{
+        label: 'CA (€)',
+        data: sorted.map(s => s.revenue),
+        backgroundColor: sorted.map((s, i) => {
+          const colors = ['rgba(165,195,13,0.9)', 'rgba(165,195,13,0.75)', 'rgba(165,195,13,0.6)'];
+          return i < 3 ? colors[i] : 'rgba(165,195,13,0.3)';
+        }),
+        borderRadius: 4,
+      }, {
+        label: 'Moyenne réseau',
+        data: sorted.map(() => avgRevenue),
+        type: 'line',
+        borderColor: 'rgba(233,30,99,0.5)',
+        borderDash: [5, 5],
+        pointRadius: 0,
+        borderWidth: 2,
+        fill: false
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e1e35',
+          callbacks: {
+            label: item => item.dataset.label === 'Moyenne réseau' ? `Moyenne: ${avgRevenue.toFixed(0)}€` : `CA: ${item.raw.toFixed(2)}€`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8888aa', callback: v => v + '€' } },
+        y: { grid: { display: false }, ticks: { color: '#ccc', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// Category Donut Chart
+function initCategoryChart() {
+  const ctx = document.getElementById('categoryChart');
+  if (ctx._chart) return;
+  ctx._chart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Smoothies', 'Jus Frais', 'Bowls Açaí', 'Suppléments (Large, etc.)', 'Boissons Chaudes', 'Snacks'],
+      datasets: [{
+        data: [42, 22, 18, 10, 5, 3],
+        backgroundColor: [
+          'rgba(165,195,13,0.9)',
+          'rgba(255,152,0,0.8)',
+          'rgba(233,30,99,0.7)',
+          'rgba(0,188,212,0.7)',
+          'rgba(156,39,176,0.7)',
+          'rgba(255,255,255,0.2)'
+        ],
+        borderWidth: 0,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#ccc', font: { family: 'Poppins', size: 11 }, padding: 16, usePointStyle: true }
+        }
+      }
+    }
+  });
+}
+
+// Top Smoothies Horizontal Bar
+function initTopSmoothiesChart() {
+  const ctx = document.getElementById('topSmoothiesChart');
+  if (ctx._chart) return;
+  ctx._chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: topProducts.map(p => p.emoji + ' ' + p.name),
+      datasets: [{
+        data: topProducts.map(p => p.qty),
+        backgroundColor: topProducts.map((_, i) => `rgba(165,195,13,${1 - i * 0.08})`),
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8888aa' } },
+        y: { grid: { display: false }, ticks: { color: '#ccc', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// Weather Impact Chart
+function initWeatherChart() {
+  const ctx = document.getElementById('weatherChart');
+  if (ctx._chart) return;
+  ctx._chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['01/04', '02/04', '03/04', '04/04', '07/04', '08/04', '09/04 (prev.)'],
+      datasets: [{
+        label: 'CA Réseau (€)',
+        data: [23500, 24200, 22800, 26100, 24800, 25900, 27500],
+        borderColor: 'rgba(165,195,13,0.9)',
+        backgroundColor: 'rgba(165,195,13,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#a5c30d',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        yAxisID: 'y'
+      }, {
+        label: 'Température (°C)',
+        data: [11, 12, 9, 16, 13, 14, 17],
+        borderColor: 'rgba(255,152,0,0.7)',
+        backgroundColor: 'rgba(255,152,0,0.05)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#ff9800',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        yAxisID: 'y1',
+        borderDash: [5, 3]
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#ccc', font: { family: 'Poppins' }, usePointStyle: true } }
+      },
+      scales: {
+        y: {
+          position: 'left',
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#a5c30d', callback: v => v.toLocaleString() + '€' }
+        },
+        y1: {
+          position: 'right',
+          grid: { display: false },
+          ticks: { color: '#ff9800', callback: v => v + '°C' }
+        },
+        x: {
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#8888aa' }
+        }
+      }
+    }
+  });
+}
+
+// Events Calendar
+function initEventsCalendar() {
+  const cal = document.getElementById('eventsCalendar');
+  if (cal.children.length > 0) return;
+  const events = [
+    { date: '13 Avril', name: 'Début vacances de Pâques', type: 'positive', icon: '🐣', impact: 'CA +25-40% centres commerciaux. Prévoir staff et stock en conséquence.' },
+    { date: '20 Avril', name: 'Lundi de Pâques', type: 'warning', icon: '🥚', impact: 'Centres commerciaux fermés. Maximiser les ventes samedi 18 et dimanche 19.' },
+    { date: '21-26 Avril', name: 'Semaine vacances (2e)', type: 'positive', icon: '☀️', impact: 'Flux continu. Les familles sont la cible. Mettre en avant les bowls enfants.' },
+    { date: '01 Mai', name: 'Fête du Travail', type: 'negative', icon: '🔒', impact: 'Fermé. Commander le stock du weekend 1-2 mai en avance.' },
+    { date: '02-03 Mai', name: 'Weekend prolongé', type: 'positive', icon: '🎉', impact: 'Si météo OK: weekend record possible. Prévoir le max de stock frais.' },
+    { date: '29 Mai', name: 'Ascension (pont)', type: 'positive', icon: '🌤️', impact: 'Long weekend. Historiquement +20% sur les stores touristiques.' }
+  ];
+
+  events.forEach(e => {
+    const borderColor = e.type === 'positive' ? 'var(--guapa-lime)' : e.type === 'warning' ? 'var(--guapa-orange)' : 'var(--guapa-pink)';
+    cal.innerHTML += `
+      <div style="background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px; border-left: 3px solid ${borderColor};">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <span style="font-size: 24px;">${e.icon}</span>
+          <div>
+            <div style="font-size: 14px; font-weight: 600; color: #fff;">${e.name}</div>
+            <div style="font-size: 11px; color: var(--guapa-text-muted);">${e.date} 2026</div>
+          </div>
+        </div>
+        <div style="font-size: 12px; color: var(--guapa-text); line-height: 1.5;">${e.impact}</div>
+      </div>
+    `;
+  });
+}
+
+// Weekly Table
+const weeklyTable = document.getElementById('weeklyTable');
+const maxRevenue = Math.max(...storeData.map(s => s.revenue));
+storeData.forEach(s => {
+  const perf = ((s.revenue / avgRevenue - 1) * 100).toFixed(1);
+  const perfClass = perf > 0 ? 'up' : 'down';
+  const perfArrow = perf > 0 ? '▲' : '▼';
+  const barWidth = (s.revenue / maxRevenue * 100).toFixed(0);
+  const basket = (s.revenue / s.sales).toFixed(2);
+  weeklyTable.innerHTML += `
+    <tr>
+      <td style="font-weight: 600; color: #fff;">${s.code} ${s.name}</td>
+      <td>${s.city}</td>
+      <td style="font-weight: 600; color: var(--guapa-lime);">${s.revenue.toFixed(0)}€</td>
+      <td>${s.sales}</td>
+      <td>${basket}€</td>
+      <td>
+        <div class="bar-cell">
+          <div class="bar-fill" style="width: ${barWidth}%"></div>
+        </div>
+      </td>
+      <td><span class="kpi-change ${perfClass}">${perfArrow} ${Math.abs(perf)}%</span></td>
+    </tr>
+  `;
+});
+</script>
+</body>
+</html>

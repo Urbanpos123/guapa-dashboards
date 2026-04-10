@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUAPA — Borne vs Caisse — Avril 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+:root {
+  --lime:#a5c30d;--lime-light:#c8de4a;--lime-bg:#f6f9eb;--lime-soft:#e8f0c8;
+  --green-dark:#4a6a06;--bg:#f8f9f4;--card:#fff;--card-border:#e4e8d6;
+  --text:#1e2410;--text-muted:#6b7350;--text-light:#98a07a;
+  --borne:#a5c30d;--caisse:#5b8def;--pink:#e74c6f;--orange:#f5a623;
+  --shadow:0 1px 8px rgba(0,0,0,.05);--shadow-lg:0 8px 32px rgba(0,0,0,.08);--radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:3px solid var(--lime);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.topbar-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar-left h1{font-size:28px;font-weight:800;color:var(--lime);letter-spacing:3px}
+.topbar-left .sub{font-size:11px;color:var(--text-muted);background:var(--lime-bg);padding:4px 14px;border-radius:20px;font-weight:500}
+.topbar-left .period{font-size:11px;color:#fff;background:var(--lime);padding:4px 14px;border-radius:20px;font-weight:700}
+.tabs{display:flex;gap:4px;background:var(--lime-bg);border-radius:10px;padding:4px}
+.tab{padding:8px 20px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-muted);font-family:inherit;transition:all .2s}
+.tab:hover{color:var(--green-dark)}
+.tab.on{background:var(--lime);color:#fff;box-shadow:0 2px 8px rgba(165,195,13,.3)}
+
+/* LAYOUT */
+.main{max-width:1360px;margin:0 auto;padding:24px 32px 60px}
+.section{display:none}.section.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:#fff;border:1px solid var(--card-border);border-radius:var(--radius);padding:20px 18px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.kpi .bar{position:absolute;top:0;left:0;right:0;height:4px;border-radius:var(--radius) var(--radius) 0 0}
+.kpi .icon{font-size:24px;margin-bottom:6px}
+.kpi .label{font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--text-muted);font-weight:600;margin-bottom:2px}
+.kpi .val{font-size:26px;font-weight:800;color:var(--text)}.kpi .note{font-size:11px;color:var(--text-light);margin-top:4px}
+.kpi .tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;margin-top:6px}
+.tag-up{background:#e7f5e4;color:#2a7d2e}.tag-down{background:#fce4ec;color:#c62828}.tag-neutral{background:var(--lime-bg);color:var(--green-dark)}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
+.row1{margin-bottom:24px}
+.card{background:#fff;border:1px solid var(--card-border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.card-sub{font-size:10px;color:var(--text-light);margin-top:2px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:10px 12px;font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--text-muted);border-bottom:2px solid var(--lime-soft);font-weight:700;background:var(--lime-bg)}
+.tbl td{padding:10px 12px;border-bottom:1px solid #f0f2e8}
+.tbl tr:hover td{background:var(--lime-bg)}
+.tbl .b{font-weight:700;color:var(--borne)}.tbl .c{font-weight:600;color:var(--caisse)}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-up{background:#e7f5e4;color:#2a7d2e}.badge-flat{background:var(--lime-bg);color:var(--green-dark)}
+
+/* INSIGHT */
+.insight-box{background:linear-gradient(135deg,#f6f9eb 0%,#fff 100%);border:1px solid var(--lime-soft);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px}
+.insight-box h3{font-size:15px;font-weight:700;color:var(--green-dark);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.insight-box p{font-size:13px;line-height:1.7;color:var(--text-muted)}
+.insight-box .highlight{color:var(--lime);font-weight:700}
+.reco{background:#fff;border:2px dashed var(--lime);border-radius:var(--radius);padding:18px 24px;margin-bottom:14px}
+.reco h4{font-size:13px;font-weight:700;color:var(--lime);margin-bottom:6px}
+.reco p{font-size:12px;color:var(--text-muted);line-height:1.6}
+.reco .impact{display:inline-block;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#e7f5e4;color:#2a7d2e;margin-top:6px}
+
+/* FOOTER */
+.footer{text-align:center;padding:32px;font-size:10px;color:var(--text-light);border-top:1px solid var(--card-border);margin-top:40px}
+
+/* RESPONSIVE */
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}.topbar{flex-direction:column;gap:12px}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr}.main{padding:16px}}
+
+/* PROGRESS BAR */
+.pbar{height:8px;border-radius:4px;background:#eee;overflow:hidden;margin-top:6px}
+.pbar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+
+/* CHART WRAP */
+.chart-wrap{position:relative;height:300px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>GUAPA</h1>
+    <span class="sub">Borne vs Caisse</span>
+    <span class="period">📅 1 – 8 Avril 2026</span>
+    <span class="sub">18 698 ventes &bull; 6 jours</span>
+  </div>
+  <div class="tabs">
+    <button class="tab on" onclick="go(0)">📊 Vue d'ensemble</button>
+    <button class="tab" onclick="go(1)">📅 Par jour</button>
+    <button class="tab" onclick="go(2)">🏪 Par store</button>
+    <button class="tab" onclick="go(3)">💡 Insights</button>
+    <button class="tab" onclick="go(4)">💰 Break-even</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ════════════════════ TAB 0 — VUE D'ENSEMBLE ════════════════════ -->
+<div class="section on" id="s0">
+
+  <!-- KPI ROW -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="bar" style="background:var(--lime)"></div>
+      <div class="icon">🧾</div>
+      <div class="label">Total ventes</div>
+      <div class="val">18 698</div>
+      <div class="note">Borne: 4 378 &bull; Caisse: 14 320</div>
+      <span class="tag tag-neutral">6 jours d'activité</span>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--borne)"></div>
+      <div class="icon">📱</div>
+      <div class="label">Ticket moyen borne</div>
+      <div class="val">8,94 €</div>
+      <div class="note">vs Caisse: 7,83 €</div>
+      <span class="tag tag-up">+14,2% uplift</span>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--caisse)"></div>
+      <div class="icon">💶</div>
+      <div class="label">CA Total</div>
+      <div class="val">77 871 €</div>
+      <div class="note">Borne: 39 161 € &bull; Caisse: 38 710 €</div>
+      <span class="tag tag-up">50,3% via borne</span>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--orange)"></div>
+      <div class="icon">🏪</div>
+      <div class="label">Stores avec borne</div>
+      <div class="val">6 / 16</div>
+      <div class="note">38% des stores équipés</div>
+      <span class="tag tag-neutral">Déploiement en cours</span>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="row2">
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">📊 Répartition du CA</div><div class="card-sub">Borne vs Caisse — Avril 2026</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="cPie"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">📈 Ticket moyen par store</div><div class="card-sub">Stores équipés de bornes</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="cBar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- UPLIFT TABLE -->
+  <div class="card row1">
+    <div class="card-head">
+      <div><div class="card-title">🔺 Uplift par store</div><div class="card-sub">Comparaison ticket moyen borne vs caisse</div></div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Store</th><th>Ville</th><th>Ticket Borne</th><th>Ticket Caisse</th><th>Uplift</th><th>Ventes Borne</th><th>Ventes Caisse</th><th>CA Borne</th><th>CA Caisse</th></tr></thead>
+      <tbody>
+        <tr><td><strong>G02</strong> Esplanade</td><td>Louvain-la-Neuve</td><td class="b">8,84 €</td><td class="c">7,61 €</td><td><span class="badge badge-up">+16,1%</span></td><td>1 440</td><td>157</td><td>12 729 €</td><td>1 195 €</td></tr>
+        <tr><td><strong>G04</strong> MédiaCité</td><td>Liège</td><td class="b">9,06 €</td><td class="c">7,83 €</td><td><span class="badge badge-up">+15,6%</span></td><td>898</td><td>1 078</td><td>8 133 €</td><td>8 442 €</td></tr>
+        <tr><td><strong>G10</strong> Docks</td><td>Bruxelles</td><td class="b">9,15 €</td><td class="c">8,00 €</td><td><span class="badge badge-up">+14,4%</span></td><td>731</td><td>787</td><td>6 691 €</td><td>6 296 €</td></tr>
+        <tr><td><strong>G01</strong> City2</td><td>Bruxelles</td><td class="b">8,40 €</td><td class="c">7,42 €</td><td><span class="badge badge-up">+13,2%</span></td><td>250</td><td>1 180</td><td>2 100 €</td><td>8 756 €</td></tr>
+        <tr><td><strong>G12</strong> Rive Gauche</td><td>Charleroi</td><td class="b">9,02 €</td><td class="c">7,98 €</td><td><span class="badge badge-up">+13,0%</span></td><td>876</td><td>322</td><td>7 898 €</td><td>2 569 €</td></tr>
+        <tr><td><strong>G20</strong> Helixir Woluwe</td><td>Bruxelles</td><td class="b">8,80 €</td><td class="c">8,07 €</td><td><span class="badge badge-up">+9,0%</span></td><td>183</td><td>1 419</td><td>1 610 €</td><td>11 452 €</td></tr>
+      </tbody>
+      <tfoot>
+        <tr style="background:var(--lime-bg);font-weight:700"><td>MOYENNE</td><td></td><td class="b">8,94 €</td><td class="c">7,83 €</td><td><span class="badge badge-up">+14,2%</span></td><td>4 378</td><td>14 320</td><td>39 161 €</td><td>38 710 €</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 1 — PAR JOUR ════════════════════ -->
+<div class="section" id="s1">
+  <div class="kpis">
+    <div class="kpi">
+      <div class="bar" style="background:var(--lime)"></div>
+      <div class="icon">📅</div>
+      <div class="label">Jours analysés</div>
+      <div class="val">6</div>
+      <div class="note">1–4 & 7–8 avril 2026</div>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--orange)"></div>
+      <div class="icon">🏆</div>
+      <div class="label">Meilleur jour (CA)</div>
+      <div class="val">Vendredi 4</div>
+      <div class="note">40 981 € total</div>
+      <span class="tag tag-up">+73% vs mardi 2</span>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--caisse)"></div>
+      <div class="icon">📱</div>
+      <div class="label">Part borne moy/jour</div>
+      <div class="val">23,4%</div>
+      <div class="note">des transactions</div>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--pink)"></div>
+      <div class="icon">📉</div>
+      <div class="label">Jour le plus calme</div>
+      <div class="val">Jeudi 2</div>
+      <div class="note">18 767 € total</div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">📈 Évolution quotidienne — CA</div><div class="card-sub">Borne vs Caisse (€)</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="cDaily"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">📊 Transactions par jour</div><div class="card-sub">Nombre de ventes</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="cDailyCount"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card row1">
+    <div class="card-head">
+      <div><div class="card-title">📋 Détail par jour</div></div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Date</th><th>Jour</th><th>Ventes Borne</th><th>CA Borne</th><th>Ventes Caisse</th><th>CA Caisse</th><th>CA Total</th><th>Part Borne (CA)</th></tr></thead>
+      <tbody>
+        <tr><td>01/04</td><td>Mercredi</td><td class="b">689</td><td class="b">6 154 €</td><td class="c">2 148</td><td class="c">16 784 €</td><td><strong>22 938 €</strong></td><td>26,8%</td></tr>
+        <tr><td>02/04</td><td>Jeudi</td><td class="b">487</td><td class="b">3 968 €</td><td class="c">1 930</td><td class="c">14 799 €</td><td><strong>18 767 €</strong></td><td>21,1%</td></tr>
+        <tr><td>03/04</td><td>Vendredi</td><td class="b">692</td><td class="b">5 859 €</td><td class="c">2 296</td><td class="c">18 014 €</td><td><strong>23 873 €</strong></td><td>24,5%</td></tr>
+        <tr><td>04/04</td><td>Samedi</td><td class="b">1 056</td><td class="b">10 799 €</td><td class="c">3 320</td><td class="c">30 182 €</td><td><strong>40 981 €</strong></td><td>26,3%</td></tr>
+        <tr><td>07/04</td><td>Lundi</td><td class="b">634</td><td class="b">5 410 €</td><td class="c">2 213</td><td class="c">16 830 €</td><td><strong>22 240 €</strong></td><td>24,3%</td></tr>
+        <tr><td>08/04</td><td>Mardi</td><td class="b">820</td><td class="b">6 972 €</td><td class="c">2 413</td><td class="c">19 034 €</td><td><strong>26 006 €</strong></td><td>26,8%</td></tr>
+      </tbody>
+      <tfoot>
+        <tr style="background:var(--lime-bg);font-weight:700"><td colspan="2">TOTAL</td><td class="b">4 378</td><td class="b">39 161 €</td><td class="c">14 320</td><td class="c">38 710 €</td><td><strong>77 871 €</strong></td><td>50,3%</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 2 — PAR STORE ════════════════════ -->
+<div class="section" id="s2">
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="bar" style="background:var(--lime)"></div>
+      <div class="icon">🏪</div>
+      <div class="label">Stores actifs</div>
+      <div class="val">16</div>
+      <div class="note">6 avec borne &bull; 10 sans</div>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--borne)"></div>
+      <div class="icon">🥇</div>
+      <div class="label">Meilleur ticket borne</div>
+      <div class="val">G10 Docks</div>
+      <div class="note">9,15 € / ticket</div>
+      <span class="tag tag-up">+14,4%</span>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--orange)"></div>
+      <div class="icon">🚀</div>
+      <div class="label">Plus gros uplift</div>
+      <div class="val">G02 Esplanade</div>
+      <div class="note">+16,1% vs caisse</div>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--caisse)"></div>
+      <div class="icon">📊</div>
+      <div class="label">Top volume borne</div>
+      <div class="val">G02 Esplanade</div>
+      <div class="note">1 440 ventes borne</div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">📊 Uplift par store</div><div class="card-sub">Ticket moyen borne vs caisse</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="cUplift"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">📊 Volume de ventes borne</div><div class="card-sub">Nombre de transactions borne par store</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="cVolBorne"></canvas></div>
+    </div>
+  </div>
+
+  <!-- STORES SANS BORNE -->
+  <div class="card row1">
+    <div class="card-head">
+      <div><div class="card-title">🏪 Stores sans borne</div><div class="card-sub">Ticket moyen caisse uniquement</div></div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>Store</th><th>Ville</th><th>Ticket moyen</th><th>Ventes</th><th>Potentiel uplift</th></tr></thead>
+      <tbody>
+        <tr><td><strong>G16</strong> Nivelles</td><td>Nivelles</td><td>9,08 €</td><td>954</td><td><span class="badge badge-flat">+1,29 €/ticket</span></td></tr>
+        <tr><td><strong>GMO</strong> Mons</td><td>Mons</td><td>8,66 €</td><td>1 544</td><td><span class="badge badge-flat">+1,23 €/ticket</span></td></tr>
+        <tr><td><strong>G05</strong> Belle Île</td><td>Liège</td><td>8,60 €</td><td>963</td><td><span class="badge badge-flat">+1,22 €/ticket</span></td></tr>
+        <tr><td><strong>G21</strong> Ville2</td><td>Charleroi</td><td>8,55 €</td><td>782</td><td><span class="badge badge-flat">+1,21 €/ticket</span></td></tr>
+        <tr><td><strong>G03</strong> Westland</td><td>Bruxelles</td><td>8,40 €</td><td>1 415</td><td><span class="badge badge-flat">+1,19 €/ticket</span></td></tr>
+        <tr><td><strong>G15</strong> Wijnegem</td><td>Wijnegem</td><td>8,31 €</td><td>860</td><td><span class="badge badge-flat">+1,18 €/ticket</span></td></tr>
+        <tr><td><strong>G22</strong> Tournai</td><td>Tournai</td><td>8,26 €</td><td>1 029</td><td><span class="badge badge-flat">+1,17 €/ticket</span></td></tr>
+        <tr><td><strong>G23</strong> Helixir Namur</td><td>Namur</td><td>7,53 €</td><td>579</td><td><span class="badge badge-flat">+1,07 €/ticket</span></td></tr>
+        <tr><td><strong>G09</strong> De Brouckère</td><td>Bruxelles</td><td>6,74 €</td><td>605</td><td><span class="badge badge-flat">+0,96 €/ticket</span></td></tr>
+        <tr><td><strong>G13</strong> Midi</td><td>Bruxelles</td><td>6,13 €</td><td>646</td><td><span class="badge badge-flat">+0,87 €/ticket</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════ TAB 3 — INSIGHTS ════════════════════ -->
+<div class="section" id="s3">
+
+  <div class="insight-box">
+    <h3>📊 Constat principal</h3>
+    <p>Sur les 6 premiers jours d'avril 2026, les bornes génèrent un ticket moyen de <span class="highlight">8,94 €</span> contre <span class="highlight">7,83 €</span> en caisse, soit un <span class="highlight">uplift de +14,2%</span>. Fait marquant : bien que seuls 6 stores sur 16 soient équipés, les bornes représentent déjà <span class="highlight">50,3% du CA</span> avec seulement 23,4% des transactions. Cela démontre que les clients dépensent significativement plus lorsqu'ils commandent sur borne.</p>
+  </div>
+
+  <div class="insight-box">
+    <h3>🏆 Champions de la borne</h3>
+    <p><strong>G02 Esplanade</strong> (Louvain-la-Neuve) est le store le plus avancé dans l'adoption borne : <span class="highlight">90,2%</span> de ses ventes passent par la borne (1 440 sur 1 597), avec un uplift de <span class="highlight">+16,1%</span>. Le store a quasi-entièrement migré vers le self-service. <strong>G12 Rive Gauche</strong> (Charleroi) suit avec 73,1% de ventes borne et un uplift solide de +13,0%.</p>
+  </div>
+
+  <div class="insight-box">
+    <h3>📈 Le samedi, jour star</h3>
+    <p>Le samedi 4 avril est le jour le plus performant avec <span class="highlight">40 981 €</span> de CA total et <span class="highlight">1 056 ventes borne</span> (le record de la période). La part borne en CA atteint 26,3% ce jour-là. Les vendredis et samedis concentrent naturellement le gros du trafic. Le jeudi 2 avril est le jour le plus calme (18 767 €).</p>
+  </div>
+
+  <div class="insight-box">
+    <h3>⚠️ Opportunités manquées</h3>
+    <p><strong>G01 City2</strong> et <strong>G20 Helixir Woluwe</strong> ont des bornes mais l'adoption reste faible : seulement <span class="highlight">17,5%</span> et <span class="highlight">11,4%</span> des ventes passent par la borne respectivement. Ces stores ont un volume élevé en caisse (1 180 et 1 419 ventes), ce qui représente un potentiel considérable si l'adoption borne augmente.</p>
+  </div>
+
+  <div style="margin-top:32px">
+    <h3 style="font-size:16px;font-weight:700;color:var(--green-dark);margin-bottom:16px">🚀 Recommandations</h3>
+  </div>
+
+  <div class="reco">
+    <h4>1. Accélérer le déploiement bornes sur les stores à fort volume</h4>
+    <p><strong>G03 Westland</strong> (1 415 ventes) et <strong>GMO Mons</strong> (1 544 ventes) sont les deux stores sans borne avec le plus gros volume. Avec un uplift estimé de +14,2%, l'installation de bornes pourrait générer <span class="highlight">+3 150 € de CA supplémentaire par mois</span> pour ces deux stores combinés.</p>
+    <span class="impact">Impact estimé: +37 800 €/an</span>
+  </div>
+
+  <div class="reco">
+    <h4>2. Diagnostiquer la faible adoption borne chez G01 City2 et G20 Helixir</h4>
+    <p>Ces stores ont des bornes mais les clients continuent à utiliser la caisse massivement. Vérifier : positionnement physique des bornes, signalétique orientant vers les bornes, formation du personnel pour orienter les clients, et éventuel problème technique.</p>
+    <span class="impact">Impact potentiel: +2 600 €/mois si adoption passe à 50%</span>
+  </div>
+
+  <div class="reco">
+    <h4>3. Capitaliser sur le modèle G02 Esplanade</h4>
+    <p>G02 a atteint 90% d'adoption borne avec le meilleur uplift (+16,1%). Analyser les facteurs de succès (layout du store, nombre de bornes, flux client) et les répliquer dans les autres magasins, en particulier G04 MédiaCité (45,4% borne) et G10 Docks (48,1% borne) qui sont en bonne trajectoire.</p>
+    <span class="impact">Modèle de référence pour le réseau</span>
+  </div>
+
+  <div class="reco">
+    <h4>4. Focus weekend pour les prochaines analyses</h4>
+    <p>Le samedi 4 avril représente <span class="highlight">26,4% du CA total</span> de la période (sur 6 jours). Les données weekends sont cruciales pour mesurer l'impact réel des bornes sur le trafic peak. Assurer un suivi particulier des samedis et dimanches une fois disponibles.</p>
+    <span class="impact">Optimisation du staffing et du service</span>
+  </div>
+
+</div>
+
+<!-- ════════════════════ TAB 4 — BREAK-EVEN ════════════════════ -->
+<div class="section" id="s4">
+
+  <div class="insight-box" style="margin-bottom:24px">
+    <h3>💰 Analyse Break-even — Installation de 2 bornes</h3>
+    <p>Simulation du retour sur investissement pour l'installation de <span class="highlight">2 bornes par store</span> dans les 10 magasins non équipés. Hypothèses : coût hardware + installation <span class="highlight">2 000 €/borne</span> (4 000 € pour 2), abonnement <span class="highlight">59 €/mois/borne</span> (118 €/mois pour 2), taux d'adoption borne estimé à <span class="highlight">40%</span> des transactions (conservateur vs G02 à 90%), uplift moyen de <span class="highlight">+14,2%</span> sur le ticket moyen borne, et <span class="highlight">marge brute ×4</span> (75% du CA extra = bénéfice brut).</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="bar" style="background:var(--lime)"></div>
+      <div class="icon">🏪</div>
+      <div class="label">Stores à équiper</div>
+      <div class="val">10</div>
+      <div class="note">Investissement total: 40 000 €</div>
+    </div>
+    <div class="kpi">
+      <div class="bar" style="background:var(--orange)"></div>
+      <div class="icon">💶</div>
+      <div class="label">Coût par store</div>
+      <div class="val">4 000 €</div>
+      <div class="note">+ 118 €/mois récurrent</div>
+    </div>
+    <div class="kpi" id="kpiBestBE">
+      <div class="bar" style="background:#2a7d2e"></div>
+      <div class="icon">🏆</div>
+      <div class="label">Break-even le plus rapide</div>
+      <div class="val">—</div>
+      <div class="note">Calculé dynamiquement</div>
+    </div>
+    <div class="kpi" id="kpiAvgBE">
+      <div class="bar" style="background:var(--caisse)"></div>
+      <div class="icon">📊</div>
+      <div class="label">Break-even moyen</div>
+      <div class="val">—</div>
+      <div class="note">Sur l'ensemble des stores</div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">📈 Mois avant break-even par store</div><div class="card-sub">Plus la barre est courte, plus le ROI est rapide</div></div>
+      </div>
+      <div class="chart-wrap" style="height:350px"><canvas id="cBreakeven"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">💶 Profit cumulé à 24 mois</div><div class="card-sub">Gain net après investissement et abonnement</div></div>
+      </div>
+      <div class="chart-wrap" style="height:350px"><canvas id="cProfit24"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card row1">
+    <div class="card-head">
+      <div><div class="card-title">📋 Détail break-even par store</div><div class="card-sub">2 bornes × 2 000 € + 59 €/mois/borne</div></div>
+    </div>
+    <table class="tbl" id="tblBreakeven">
+      <thead><tr>
+        <th>Store</th><th>Ville</th><th>Ticket moy.</th><th>Ventes/mois (est.)</th><th>Adopt. borne (40%)</th><th>CA extra/mois</th><th>Marge extra (×4 = 75%)</th><th>Coût récurrent/mois</th><th>Gain net/mois</th><th>Break-even</th><th>Profit à 24 mois</th>
+      </tr></thead>
+      <tbody id="tbBreakeven"></tbody>
+      <tfoot id="tfBreakeven"></tfoot>
+    </table>
+  </div>
+
+  <div class="card row1">
+    <div class="card-head">
+      <div><div class="card-title">📉 Courbe de rentabilité cumulée — Top 3 stores</div><div class="card-sub">Évolution mois par mois du P&L cumulé</div></div>
+    </div>
+    <div class="chart-wrap" style="height:320px"><canvas id="cCumulative"></canvas></div>
+  </div>
+
+  <div class="insight-box" style="margin-top:24px">
+    <h3>🎯 Conclusion</h3>
+    <p id="beConclusion">Chargement...</p>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  GUAPA — Dashboard Borne vs Caisse — Données API Plug&POS &bull; Avril 2026 &bull; 18 698 ventes analysées
+</div>
+
+<script>
+// ─── TAB NAVIGATION ───
+function go(i){
+  document.querySelectorAll('.section').forEach((s,j)=>s.classList.toggle('on',j===i));
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  // Destroy & rebuild charts for the visible tab
+  if(i===0) buildTab0();
+  if(i===1) buildTab1();
+  if(i===2) buildTab2();
+  if(i===4) buildTab4();
+}
+
+const lime='#a5c30d',blue='#5b8def',limeBg='rgba(165,195,13,.15)',blueBg='rgba(91,141,239,.12)';
+
+// ─── DATA ───
+const kiosk=[
+  {code:'G02',name:'Esplanade',tB:8.84,tC:7.61,nB:1440,nC:157,rB:12729,rC:1195},
+  {code:'G04',name:'MédiaCité',tB:9.06,tC:7.83,nB:898,nC:1078,rB:8133,rC:8442},
+  {code:'G10',name:'Docks',tB:9.15,tC:8.00,nB:731,nC:787,rB:6691,rC:6296},
+  {code:'G01',name:'City2',tB:8.40,tC:7.42,nB:250,nC:1180,rB:2100,rC:8756},
+  {code:'G12',name:'Rive Gauche',tB:9.02,tC:7.98,nB:876,nC:322,rB:7898,rC:2569},
+  {code:'G20',name:'Helixir W.',tB:8.80,tC:8.07,nB:183,nC:1419,rB:1610,rC:11452}
+];
+const daily=[
+  {d:'01/04',j:'Mer',bC:689,bR:6154,cC:2148,cR:16784},
+  {d:'02/04',j:'Jeu',bC:487,bR:3968,cC:1930,cR:14799},
+  {d:'03/04',j:'Ven',bC:692,bR:5859,cC:2296,cR:18014},
+  {d:'04/04',j:'Sam',bC:1056,bR:10799,cC:3320,cR:30182},
+  {d:'07/04',j:'Lun',bC:634,bR:5410,cC:2213,cR:16830},
+  {d:'08/04',j:'Mar',bC:820,bR:6972,cC:2413,cR:19034}
+];
+
+let charts={};
+function kill(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+
+// ─── TAB 0 CHARTS ───
+function buildTab0(){
+  kill('cPie');kill('cBar');
+  charts.cPie=new Chart(document.getElementById('cPie'),{
+    type:'doughnut',
+    data:{labels:['Borne (39 161 €)','Caisse (38 710 €)'],datasets:[{data:[39161,38710],backgroundColor:[lime,blue],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{font:{family:'Poppins',size:12},padding:16,usePointStyle:true}}}}
+  });
+  charts.cBar=new Chart(document.getElementById('cBar'),{
+    type:'bar',
+    data:{
+      labels:kiosk.map(k=>k.code+' '+k.name),
+      datasets:[
+        {label:'Borne',data:kiosk.map(k=>k.tB),backgroundColor:lime,borderRadius:6,barPercentage:.4,categoryPercentage:.7},
+        {label:'Caisse',data:kiosk.map(k=>k.tC),backgroundColor:blue,borderRadius:6,barPercentage:.4,categoryPercentage:.7}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:false,min:6,ticks:{callback:v=>v+'€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}},plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}}}}
+  });
+}
+
+// ─── TAB 1 CHARTS ───
+function buildTab1(){
+  kill('cDaily');kill('cDailyCount');
+  charts.cDaily=new Chart(document.getElementById('cDaily'),{
+    type:'bar',
+    data:{
+      labels:daily.map(d=>d.d+' ('+d.j+')'),
+      datasets:[
+        {label:'CA Borne',data:daily.map(d=>d.bR),backgroundColor:lime,borderRadius:6,barPercentage:.45},
+        {label:'CA Caisse',data:daily.map(d=>d.cR),backgroundColor:blue,borderRadius:6,barPercentage:.45}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{stacked:true,ticks:{callback:v=>(v/1000).toFixed(0)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{stacked:true,ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}},plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw.toLocaleString('fr-BE')+'€'}}}}
+  });
+  charts.cDailyCount=new Chart(document.getElementById('cDailyCount'),{
+    type:'line',
+    data:{
+      labels:daily.map(d=>d.d+' ('+d.j+')'),
+      datasets:[
+        {label:'Ventes Borne',data:daily.map(d=>d.bC),borderColor:lime,backgroundColor:limeBg,fill:true,tension:.35,pointRadius:5,pointBackgroundColor:lime,borderWidth:2.5},
+        {label:'Ventes Caisse',data:daily.map(d=>d.cC),borderColor:blue,backgroundColor:blueBg,fill:true,tension:.35,pointRadius:5,pointBackgroundColor:blue,borderWidth:2.5}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},x:{ticks:{font:{family:'Poppins',size:10}},grid:{display:false}}},plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}}}}
+  });
+}
+
+// ─── TAB 2 CHARTS ───
+function buildTab2(){
+  kill('cUplift');kill('cVolBorne');
+  const sorted=[...kiosk].sort((a,b)=>((b.tB-b.tC)/b.tC)-((a.tB-a.tC)/a.tC));
+  const uplifts=sorted.map(k=>(((k.tB-k.tC)/k.tC)*100).toFixed(1));
+  charts.cUplift=new Chart(document.getElementById('cUplift'),{
+    type:'bar',
+    data:{labels:sorted.map(k=>k.code+' '+k.name),datasets:[{label:'Uplift %',data:uplifts,backgroundColor:uplifts.map(u=>u>=14?lime:u>=10?'#c8de4a':'#f5a623'),borderRadius:8,barPercentage:.55}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{callback:v=>'+'+v+'%',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},y:{ticks:{font:{family:'Poppins',size:11,weight:'600'}},grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'+'+ctx.raw+'% uplift'}}}}
+  });
+  const sortVol=[...kiosk].sort((a,b)=>b.nB-a.nB);
+  charts.cVolBorne=new Chart(document.getElementById('cVolBorne'),{
+    type:'bar',
+    data:{labels:sortVol.map(k=>k.code+' '+k.name),datasets:[{label:'Ventes Borne',data:sortVol.map(k=>k.nB),backgroundColor:lime,borderRadius:8,barPercentage:.55}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},y:{ticks:{font:{family:'Poppins',size:11,weight:'600'}},grid:{display:false}}},plugins:{legend:{display:false}}}
+  });
+}
+
+// ─── BREAK-EVEN CONFIG ───
+const BE_HW=2000,BE_QTY=2,BE_MONTHLY=59,BE_ADOPT=0.40,BE_UPLIFT=0.142,BE_MARGIN=0.75;
+const BE_INIT=BE_HW*BE_QTY; // 4000€
+const BE_REC=BE_MONTHLY*BE_QTY; // 118€/mois
+
+const noKiosk=[
+  {code:'G16',name:'Nivelles',city:'Nivelles',t:9.08,n:954},
+  {code:'GMO',name:'Mons',city:'Mons',t:8.66,n:1544},
+  {code:'G05',name:'Belle Île',city:'Liège',t:8.60,n:963},
+  {code:'G21',name:'Ville2',city:'Charleroi',t:8.55,n:782},
+  {code:'G03',name:'Westland',city:'Bruxelles',t:8.40,n:1415},
+  {code:'G15',name:'Wijnegem',city:'Wijnegem',t:8.31,n:860},
+  {code:'G22',name:'Tournai',city:'Tournai',t:8.26,n:1029},
+  {code:'G23',name:'Helixir Namur',city:'Namur',t:7.53,n:579},
+  {code:'G09',name:'De Brouckère',city:'Bruxelles',t:6.74,n:605},
+  {code:'G13',name:'Midi',city:'Bruxelles',t:6.13,n:646}
+];
+
+// Extrapolate 6 days → 30 days
+const DAYS_DATA=6,DAYS_MONTH=30;
+function calcBE(store){
+  const monthlyTx=Math.round(store.n*(DAYS_MONTH/DAYS_DATA));
+  const borneTx=Math.round(monthlyTx*BE_ADOPT);
+  // Extra CA = borne transactions × ticket × uplift %
+  const extraRev=borneTx*store.t*BE_UPLIFT;
+  // Marge brute = CA extra × 75% (coeff ×4 → coût matière = 25%)
+  const extraMargin=extraRev*BE_MARGIN;
+  const netGain=extraMargin-BE_REC;
+  const breakMonths=netGain>0?Math.ceil(BE_INIT/netGain):999;
+  const profit24=(netGain*24)-BE_INIT;
+  return{...store,monthlyTx,borneTx,extraRev:Math.round(extraRev),extraMargin:Math.round(extraMargin),netGain:Math.round(netGain),breakMonths,profit24:Math.round(profit24)};
+}
+const beData=noKiosk.map(calcBE).sort((a,b)=>a.breakMonths-b.breakMonths);
+
+// ─── TAB 4 CHARTS ───
+let tab4Built=false;
+function buildTab4(){
+  if(tab4Built) return;
+  tab4Built=true;
+
+  // Fill KPIs
+  const best=beData[0];
+  document.querySelector('#kpiBestBE .val').textContent=best.code+' '+best.name;
+  document.querySelector('#kpiBestBE .note').textContent=best.breakMonths+' mois — '+best.city;
+  const avgM=Math.round(beData.reduce((s,d)=>s+d.breakMonths,0)/beData.length);
+  document.querySelector('#kpiAvgBE .val').textContent=avgM+' mois';
+  document.querySelector('#kpiAvgBE .note').textContent='Moyenne sur '+beData.length+' stores';
+
+  // Fill table
+  const tbody=document.getElementById('tbBreakeven');
+  let totalExtra=0,totalMargin=0,totalNet=0,totalProfit=0;
+  beData.forEach(d=>{
+    totalExtra+=d.extraRev;totalMargin+=d.extraMargin;totalNet+=d.netGain;totalProfit+=d.profit24;
+    const cls=d.breakMonths<=12?'badge-up':d.breakMonths<=20?'badge-flat':'';
+    tbody.innerHTML+=`<tr>
+      <td><strong>${d.code}</strong> ${d.name}</td><td>${d.city}</td>
+      <td>${d.t.toFixed(2)} €</td><td>${d.monthlyTx.toLocaleString('fr-BE')}</td>
+      <td>${d.borneTx.toLocaleString('fr-BE')}</td>
+      <td>${d.extraRev.toLocaleString('fr-BE')} €</td>
+      <td class="b">${d.extraMargin.toLocaleString('fr-BE')} €</td>
+      <td style="color:var(--pink)">${BE_REC} €</td>
+      <td style="font-weight:700;color:${d.netGain>0?'#2a7d2e':'#c62828'}">${d.netGain.toLocaleString('fr-BE')} €</td>
+      <td><span class="badge ${cls}">${d.breakMonths} mois</span></td>
+      <td style="font-weight:700;color:${d.profit24>0?'#2a7d2e':'#c62828'}">${d.profit24.toLocaleString('fr-BE')} €</td>
+    </tr>`;
+  });
+  document.getElementById('tfBreakeven').innerHTML=`<tr style="background:var(--lime-bg);font-weight:700">
+    <td colspan="5">TOTAL (10 stores × 2 bornes)</td>
+    <td>${totalExtra.toLocaleString('fr-BE')} €/mois</td>
+    <td class="b">${totalMargin.toLocaleString('fr-BE')} €/mois</td>
+    <td style="color:var(--pink)">${(BE_REC*10).toLocaleString('fr-BE')} €/mois</td>
+    <td style="color:#2a7d2e">${totalNet.toLocaleString('fr-BE')} €/mois</td>
+    <td><span class="badge badge-up">${avgM} mois moy.</span></td>
+    <td style="color:#2a7d2e">${totalProfit.toLocaleString('fr-BE')} €</td>
+  </tr>`;
+
+  // Break-even bar chart
+  const beColors=beData.map(d=>d.breakMonths<=8?'#2a7d2e':d.breakMonths<=14?lime:'#f5a623');
+  charts.cBreakeven=new Chart(document.getElementById('cBreakeven'),{
+    type:'bar',
+    data:{labels:beData.map(d=>d.code+' '+d.name),datasets:[{label:'Mois',data:beData.map(d=>d.breakMonths),backgroundColor:beColors,borderRadius:8,barPercentage:.6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      scales:{x:{ticks:{callback:v=>v+' mois',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},y:{ticks:{font:{family:'Poppins',size:11,weight:'600'}},grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+' mois pour rentabiliser'}},
+        annotation:undefined
+      }
+    }
+  });
+
+  // Profit at 24 months
+  const profitColors=beData.map(d=>d.profit24>0?lime:'#e74c6f');
+  charts.cProfit24=new Chart(document.getElementById('cProfit24'),{
+    type:'bar',
+    data:{labels:beData.map(d=>d.code+' '+d.name),datasets:[{label:'Profit 24m',data:beData.map(d=>d.profit24),backgroundColor:profitColors,borderRadius:8,barPercentage:.6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      scales:{x:{ticks:{callback:v=>(v>=0?'+':'')+v.toLocaleString('fr-BE')+'€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},y:{ticks:{font:{family:'Poppins',size:11,weight:'600'}},grid:{display:false}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>(ctx.raw>=0?'+':'')+ctx.raw.toLocaleString('fr-BE')+' € net à 24 mois'}}}
+    }
+  });
+
+  // Cumulative P&L curve for top 3
+  const top3=beData.slice(0,3);
+  const months=Array.from({length:25},(_, i)=>i);
+  const cumDS=top3.map((d,idx)=>{
+    const cols=[lime,'#f5a623',blue];
+    const data=months.map(m=>m===0? -BE_INIT : -BE_INIT + d.netGain*m);
+    return{label:d.code+' '+d.name,data,borderColor:cols[idx],backgroundColor:'transparent',tension:.3,pointRadius:m=>m===0||data[m]>=0&&data[m-1]<0?6:2,borderWidth:2.5};
+  });
+  charts.cCumulative=new Chart(document.getElementById('cCumulative'),{
+    type:'line',
+    data:{labels:months.map(m=>'M'+m),datasets:cumDS},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{
+        y:{ticks:{callback:v=>(v>=0?'+':'')+Math.round(v/1000)+'k€',font:{family:'Poppins',size:10}},grid:{color:'#f0f2e8'}},
+        x:{ticks:{font:{family:'Poppins',size:9}},grid:{display:false}}
+      },
+      plugins:{legend:{labels:{font:{family:'Poppins',size:11},usePointStyle:true}},
+        tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+(ctx.raw>=0?'+':'')+ctx.raw.toLocaleString('fr-BE')+' €'}}
+      }
+    }
+  });
+
+  // Conclusion text
+  const profitable24=beData.filter(d=>d.profit24>0).length;
+  const totalInvest=BE_INIT*10;
+  document.getElementById('beConclusion').innerHTML=
+    `Sur les <span class="highlight">10 stores</span> non équipés, <span class="highlight">${profitable24} sont rentables en moins de 24 mois</span>. `+
+    `L'investissement total de <span class="highlight">${totalInvest.toLocaleString('fr-BE')} €</span> (20 bornes) génère un gain net estimé de <span class="highlight">+${totalProfit.toLocaleString('fr-BE')} € sur 2 ans</span> après déduction de tous les coûts. `+
+    `Le store le plus rentable est <span class="highlight">${best.code} ${best.name}</span> avec un break-even en seulement <span class="highlight">${best.breakMonths} mois</span>. `+
+    `Recommandation : prioriser les stores à fort volume (GMO Mons, G03 Westland, G22 Tournai) pour maximiser le ROI dès les premiers mois.`;
+}
+
+// ─── INIT ───
+buildTab0();
+</script>
+</body>
+</html>
